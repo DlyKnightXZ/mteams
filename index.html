@@ -152,7 +152,7 @@
           <label class="block text-xs font-semibold mb-1">Username</label>
           <div class="relative">
             <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-400">@</span>
-            <input id="loginUsernameInput" type="text" required placeholder="e.g. alex.rivera" class="w-full pl-7 pr-3 py-2.5 rounded-xl bg-gray-50 dark:bg-[#1B1B1B] border border-gray-200 dark:border-[#383838] text-sm outline-none focus:border-accent" />
+            <input id="loginUsernameInput" type="text" required placeholder="Enter your username" class="w-full pl-7 pr-3 py-2.5 rounded-xl bg-gray-50 dark:bg-[#1B1B1B] border border-gray-200 dark:border-[#383838] text-sm outline-none focus:border-accent" />
           </div>
         </div>
 
@@ -167,12 +167,9 @@
           Sign In to Teams
         </button>
 
-        <div class="pt-2 border-t border-gray-100 dark:border-[#333333]">
-          <div class="text-[11px] text-gray-500 mb-2 flex items-center justify-between">
-            <span>Available Directory Profiles (Quick Fill):</span>
-            <span id="directoryCountLabel" class="font-semibold text-accent">0 users</span>
-          </div>
-          <div id="quickAccountChips" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto"></div>
+        <div class="pt-2 border-t border-gray-100 dark:border-[#333333] text-[11px] text-gray-500 flex items-center gap-1.5">
+          <i class="fa-solid fa-shield-halved text-accent"></i>
+          <span>Private Directory: Enter your exact username and password to sign in.</span>
         </div>
       </form>
 
@@ -180,7 +177,7 @@
       <form id="authRegisterForm" onsubmit="handleAuthRegister(event)" class="hidden p-5 space-y-3.5">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold mb-1">Display Name *</label>
+            <label class="block text-xs font-semibold mb-1">Display Name / Nickname *</label>
             <input id="regNameInput" type="text" required placeholder="e.g. Elena Rostova" oninput="updateRegAvatarPreview()" class="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-[#1B1B1B] border border-gray-200 dark:border-[#383838] text-sm outline-none focus:border-accent" />
           </div>
           <div>
@@ -252,7 +249,7 @@
         <input
           id="globalSearchInput"
           type="text"
-          placeholder="Search people, @username, chats..."
+          placeholder="Exact @username or nickname to discover..."
           class="w-full h-8 pl-8 pr-7 rounded-lg bg-white/95 dark:bg-[#292929] border border-gray-300/70 dark:border-[#3B3B3B] text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent)] transition"
         />
         <button id="clearSearchBtn" type="button" onclick="clearGlobalSearch()" class="hidden absolute right-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 text-xs p-1" title="Clear search">
@@ -262,18 +259,23 @@
     </div>
 
     <div class="flex items-center gap-1.5 shrink-0">
-      <div id="headerMusicPill" class="hidden items-center gap-1.5 px-2 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-[11px] font-medium max-w-[130px] sm:max-w-[180px]">
+      <!-- Upgraded Header Audio Pill with Volume & Listen Party Badge -->
+      <div id="headerMusicPill" class="hidden items-center gap-1.5 px-2 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-[11px] font-medium max-w-[160px] sm:max-w-[235px]">
         <i class="fa-brands fa-youtube text-rose-600 shrink-0"></i>
-        <span id="headerMusicTitle" class="truncate">Playing...</span>
+        <span id="headerListenPartyBadge" class="hidden px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[9px] font-bold shrink-0">PARTY</span>
+        <span id="headerMusicTitle" onclick="toggleMusicModal()" class="truncate cursor-pointer hover:underline">Playing...</span>
         <button type="button" onclick="toggleMusicPlayPause()" class="p-0.5 hover:text-rose-900 dark:hover:text-white shrink-0" title="Play / Pause">
           <i id="headerMusicPlayIcon" class="fa-solid fa-pause text-[10px]"></i>
+        </button>
+        <button type="button" onclick="toggleMusicMute()" class="p-0.5 hover:text-rose-900 dark:hover:text-white shrink-0" title="Mute / Unmute">
+          <i id="headerMusicMuteIcon" class="fa-solid fa-volume-high text-[10px]"></i>
         </button>
         <button type="button" onclick="stopBackgroundMusic()" class="p-0.5 hover:text-rose-900 dark:hover:text-white shrink-0" title="Stop Music">
           <i class="fa-solid fa-xmark text-[10px]"></i>
         </button>
       </div>
 
-      <button type="button" onclick="toggleMusicModal()" title="YouTube Music Background Player" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 text-xs font-medium flex items-center gap-1.5 transition">
+      <button type="button" onclick="toggleMusicModal()" title="Audio Player, Playlists & Listen Party" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 text-xs font-medium flex items-center gap-1.5 transition">
         <i class="fa-brands fa-youtube text-rose-600 text-sm"></i>
         <span class="hidden lg:inline">Music</span>
       </button>
@@ -356,6 +358,9 @@
       </div>
 
       <div class="flex flex-col items-center gap-2 w-full px-1.5">
+        <button type="button" onclick="openNewPrivateChatModal()" title="Start Private Chat" class="w-10 h-10 rounded-xl bg-white dark:bg-[#262626] hover:bg-accent hover:text-white text-gray-700 dark:text-gray-200 shadow-sm flex items-center justify-center transition">
+          <i class="fa-solid fa-user-secret text-sm"></i>
+        </button>
         <button type="button" onclick="openCreateGroupModal()" title="New Group Chat" class="w-10 h-10 rounded-xl bg-white dark:bg-[#262626] hover:bg-accent hover:text-white text-gray-700 dark:text-gray-200 shadow-sm flex items-center justify-center transition">
           <i class="fa-solid fa-user-group text-sm"></i>
         </button>
@@ -376,11 +381,14 @@
             <div class="min-w-0">
               <p class="text-xs font-semibold uppercase tracking-wider text-accent">Teams Home Workspace • Developed by Andrew Rodriguez</p>
               <h1 id="homeWelcomeTitle" class="text-lg sm:text-2xl font-bold truncate">Welcome back!</h1>
-              <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400 truncate">Pick up your conversations, invite friends, or play background music.</p>
+              <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400 truncate">Pick up your conversations, start private chats, or host a Listen Party.</p>
             </div>
           </div>
           <div class="flex flex-wrap gap-2 shrink-0">
-            <button type="button" onclick="openInviteModal()" class="px-3 py-2 rounded-xl bg-accent-soft text-accent hover:bg-accent hover:text-white text-xs font-semibold flex items-center gap-1.5 transition">
+            <button type="button" onclick="openNewPrivateChatModal()" class="px-3 py-2 rounded-xl bg-accent-soft text-accent hover:bg-accent hover:text-white text-xs font-semibold flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-user-secret"></i> Private Chat
+            </button>
+            <button type="button" onclick="openInviteModal()" class="px-3 py-2 rounded-xl border border-gray-300 dark:border-[#3E3E3E] hover:bg-gray-100 dark:hover:bg-[#303030] text-xs font-semibold flex items-center gap-1.5 transition">
               <i class="fa-solid fa-share-nodes"></i> Share Link
             </button>
             <button type="button" onclick="openCreateGroupModal()" class="px-3 py-2 rounded-xl border border-gray-300 dark:border-[#3E3E3E] hover:bg-gray-100 dark:hover:bg-[#303030] text-xs font-semibold flex items-center gap-1.5 transition">
@@ -407,7 +415,7 @@
           <div class="flex items-center justify-between mb-3">
             <h2 class="text-sm sm:text-base font-bold flex items-center gap-2">
               <i class="fa-solid fa-address-book text-accent"></i>
-              <span>Directory Users</span>
+              <span>Saved Contacts</span>
             </h2>
             <span id="homeUserCountBadge" class="text-xs text-gray-500 dark:text-gray-400"></span>
           </div>
@@ -422,12 +430,12 @@
     <section id="viewChatWorkspace" class="flex-1 flex min-w-0 min-h-0 overflow-hidden pb-14 sm:pb-0">
 
       <!-- LEFT SIDEBAR -->
-      <aside id="chatListSidebar" class="w-full sm:w-80 lg:w-[330px] bg-[#F5F5F5] dark:bg-[#242424] border-r border-gray-200 dark:border-[#333333] flex flex-col min-h-0 shrink-0">
+      <aside id="chatListSidebar" class="w-full sm:w-80 lg:w-[340px] bg-[#F5F5F5] dark:bg-[#242424] border-r border-gray-200 dark:border-[#333333] flex flex-col min-h-0 shrink-0">
         <div class="h-[52px] px-3.5 py-2.5 border-b border-gray-200/80 dark:border-[#333333] flex items-center justify-between shrink-0">
           <h2 id="sidebarHeading" class="font-bold text-base">Chat</h2>
           <div class="flex items-center gap-1">
-            <button type="button" onclick="openInviteModal()" title="Share Invite Link" class="p-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 text-gray-600 dark:text-gray-300 text-xs transition">
-              <i class="fa-solid fa-share-nodes"></i>
+            <button type="button" onclick="openNewPrivateChatModal()" title="Start Dedicated Private Chat" class="p-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 text-gray-600 dark:text-gray-300 text-xs transition">
+              <i class="fa-solid fa-user-secret"></i>
             </button>
             <button type="button" onclick="openCreateGroupModal()" title="Create Group Chat" class="p-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 text-gray-600 dark:text-gray-300 text-xs transition">
               <i class="fa-solid fa-user-group"></i>
@@ -439,9 +447,14 @@
         </div>
 
         <div id="sidebarFilterBar" class="px-3 py-2 flex items-center gap-1.5 border-b border-gray-200/60 dark:border-[#303030] shrink-0 overflow-x-auto no-scrollbar">
-          <button type="button" onclick="setChatFilter('all')" data-filter="all" class="chat-filter-pill px-3 py-1 rounded-full text-xs font-semibold bg-accent text-white shrink-0 transition">All</button>
-          <button type="button" onclick="setChatFilter('direct')" data-filter="direct" class="chat-filter-pill px-3 py-1 rounded-full text-xs font-semibold bg-gray-200/80 dark:bg-[#323232] text-gray-700 dark:text-gray-300 shrink-0 transition">Direct</button>
-          <button type="button" onclick="setChatFilter('groups')" data-filter="groups" class="chat-filter-pill px-3 py-1 rounded-full text-xs font-semibold bg-gray-200/80 dark:bg-[#323232] text-gray-700 dark:text-gray-300 shrink-0 transition">Groups</button>
+          <button type="button" onclick="setChatFilter('all')" data-filter="all" class="chat-filter-pill px-2.5 py-1 rounded-full text-xs font-semibold bg-accent text-white shrink-0 transition">All</button>
+          <button type="button" onclick="setChatFilter('direct')" data-filter="direct" class="chat-filter-pill px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-200/80 dark:bg-[#323232] text-gray-700 dark:text-gray-300 shrink-0 transition">Direct</button>
+          <button type="button" onclick="setChatFilter('groups')" data-filter="groups" class="chat-filter-pill px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-200/80 dark:bg-[#323232] text-gray-700 dark:text-gray-300 shrink-0 transition">Groups</button>
+          <button type="button" onclick="setChatFilter('archived')" data-filter="archived" class="chat-filter-pill px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-200/80 dark:bg-[#323232] text-gray-700 dark:text-gray-300 shrink-0 transition flex items-center gap-1">
+            <i class="fa-solid fa-box-archive text-[10px]"></i>
+            <span>Archived</span>
+            <span id="archivedCountBadge" class="hidden px-1.5 py-0.2 rounded-full bg-black/15 dark:bg-white/20 text-[10px]">0</span>
+          </button>
         </div>
 
         <div id="sidebarListContent" class="flex-1 overflow-y-auto p-2 space-y-1 min-h-0"></div>
@@ -461,23 +474,50 @@
               <div class="flex items-center gap-1.5">
                 <h3 id="chatHeaderTitle" class="font-bold text-sm sm:text-base truncate">Select a conversation</h3>
                 <span id="chatHeaderBadge" class="hidden px-2 py-0.5 text-[10px] font-semibold rounded-full bg-accent-soft text-accent shrink-0">Group</span>
+                <span id="chatHeaderPrivateBadge" class="hidden px-2 py-0.5 text-[10px] font-semibold rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 shrink-0"><i class="fa-solid fa-lock mr-0.5"></i> Private</span>
               </div>
               <p id="chatHeaderSub" class="text-[11px] text-gray-500 dark:text-gray-400 truncate">Start messaging</p>
             </div>
           </div>
 
           <div class="flex items-center gap-1 shrink-0">
-            <button type="button" onclick="switchNav('settings')" title="Chat Background & Theme" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-[#2D2D2D] text-gray-600 dark:text-gray-300 text-xs transition">
-              <i class="fa-solid fa-palette"></i>
+            <button type="button" id="headerListenPartyBtn" onclick="toggleMusicModal('party')" title="Listen Party (Up to 4 Users)" class="p-2 rounded-lg hover:bg-rose-500/10 text-rose-600 text-xs flex items-center gap-1 transition">
+              <i class="fa-solid fa-headphones"></i>
+              <span id="headerPartyCountLabel" class="hidden md:inline font-semibold">Party</span>
+            </button>
+            <button type="button" id="headerPinChatBtn" onclick="togglePinCurrentChat()" title="Pin / Unpin Chat" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-[#2D2D2D] text-gray-600 dark:text-gray-300 text-xs transition">
+              <i class="fa-solid fa-thumbtack"></i>
+            </button>
+            <button type="button" id="headerArchiveChatBtn" onclick="toggleArchiveCurrentChat()" title="Archive / Unarchive Chat" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-[#2D2D2D] text-gray-600 dark:text-gray-300 text-xs transition">
+              <i class="fa-solid fa-box-archive"></i>
+            </button>
+            <button type="button" id="headerContactSoundBtn" onclick="openContactSoundModal()" title="Custom Notification Sound for Contact" class="hidden p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-[#2D2D2D] text-gray-600 dark:text-gray-300 text-xs transition">
+              <i class="fa-solid fa-bell"></i>
+            </button>
+            <button type="button" id="headerGroupSettingsBtn" onclick="openGroupSettingsModal()" title="Group Settings & Members" class="hidden p-2 rounded-lg bg-accent-soft text-accent hover:bg-accent hover:text-white text-xs flex items-center gap-1 transition">
+              <i class="fa-solid fa-sliders"></i>
+              <span class="hidden md:inline font-semibold">Group Settings</span>
             </button>
             <button type="button" id="headerBlockBtn" onclick="toggleBlockCurrentPartner()" title="Block / Unblock User" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-[#2D2D2D] text-gray-600 dark:text-gray-300 text-xs flex items-center gap-1.5 transition">
               <i class="fa-solid fa-ban"></i>
-              <span class="hidden md:inline">Block</span>
+              <span class="hidden lg:inline">Block</span>
             </button>
             <button type="button" id="headerDeleteChatBtn" onclick="deleteCurrentChat()" title="Delete This Chat" class="p-2 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 text-gray-600 dark:text-gray-300 hover:text-rose-600 text-xs flex items-center gap-1.5 transition">
               <i class="fa-solid fa-trash-can"></i>
-              <span class="hidden lg:inline">Delete Chat</span>
             </button>
+          </div>
+        </div>
+
+        <!-- Active Listen Party Banner inside Chat -->
+        <div id="chatListenPartyBanner" class="hidden px-3 py-2 bg-gradient-to-r from-rose-500/15 via-purple-500/15 to-indigo-500/15 border-b border-rose-500/25 flex items-center justify-between gap-2 text-xs shrink-0">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2 h-2 rounded-full bg-rose-600 animate-ping shrink-0"></span>
+            <i class="fa-solid fa-headphones text-rose-600 shrink-0"></i>
+            <span id="chatPartyBannerText" class="font-semibold truncate">Listen Party active</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="chatPartyJoinLeaveBtn" onclick="toggleJoinActiveChatParty()" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold text-[11px] transition">Join Party</button>
+            <button type="button" onclick="toggleMusicModal('party')" class="px-2 py-1 rounded-lg bg-white/80 dark:bg-[#2A2A2A] text-[11px] font-semibold">Open Player</button>
           </div>
         </div>
 
@@ -491,14 +531,23 @@
         <div class="relative flex-1 min-h-0 flex flex-col overflow-hidden">
           <div id="customChatWallpaperLayer" class="hidden absolute inset-0 bg-cover bg-center pointer-events-none z-0 transition-opacity duration-200"></div>
           <div id="messagesFeed" class="relative z-10 flex-1 overflow-y-auto px-3 sm:px-6 py-4 space-y-3.5 min-h-0 select-text chat-bg-default"></div>
+          <!-- Real-Time Typing Indicator Bar -->
+          <div id="typingIndicatorBar" class="hidden relative z-10 px-4 py-1.5 bg-white/85 dark:bg-[#1F1F1F]/85 backdrop-blur-sm border-t border-gray-100 dark:border-[#2C2C2C] text-[11px] text-accent font-semibold flex items-center gap-2 shrink-0">
+            <span class="inline-flex gap-0.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-accent animate-bounce" style="animation-delay:0ms"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-accent animate-bounce" style="animation-delay:150ms"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-accent animate-bounce" style="animation-delay:300ms"></span>
+            </span>
+            <span id="typingIndicatorText">Someone is typing...</span>
+          </div>
         </div>
 
         <!-- =================================================================
-             BOTTOM MESSAGE COMPOSER (Anchored Emoji Picker Directly Above)
+             BOTTOM MESSAGE COMPOSER (Anchored Emoji & GIF Pickers)
              ================================================================= -->
         <div id="composerContainer" class="relative px-2.5 sm:px-5 pt-2 pb-2.5 bg-white dark:bg-[#1F1F1F] border-t border-gray-200 dark:border-[#303030] shrink-0 z-30">
 
-          <!-- Emoji Picker Popover (Anchored right above composer on mobile & desktop) -->
+          <!-- Expanded Categorized Emoji Picker Popover -->
           <div id="emojiPopover" onclick="event.stopPropagation()" class="hidden absolute bottom-full left-2.5 right-2.5 sm:right-auto sm:left-5 sm:w-80 mb-2 bg-white dark:bg-[#292929] border border-gray-200 dark:border-[#3D3D3D] rounded-2xl fluent-shadow p-3 z-50 animate-pop">
             <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-gray-100 dark:border-[#363636]">
               <span id="emojiPickerHeaderLabel" class="text-xs font-bold text-gray-700 dark:text-gray-200">Pick an Emoji</span>
@@ -506,7 +555,32 @@
                 <i class="fa-solid fa-xmark"></i>
               </button>
             </div>
+            <div id="emojiCategoryTabs" class="emoji-font flex items-center gap-1 mb-2 overflow-x-auto no-scrollbar pb-1 border-b border-gray-100 dark:border-[#363636]"></div>
             <div id="emojiGrid" class="emoji-font grid grid-cols-7 sm:grid-cols-8 gap-1 max-h-52 overflow-y-auto text-2xl leading-none text-center"></div>
+          </div>
+
+          <!-- Animated GIF Picker Popover -->
+          <div id="gifPopover" onclick="event.stopPropagation()" class="hidden absolute bottom-full left-2.5 right-2.5 sm:right-auto sm:left-12 sm:w-80 mb-2 bg-white dark:bg-[#292929] border border-gray-200 dark:border-[#3D3D3D] rounded-2xl fluent-shadow p-3 z-50 animate-pop">
+            <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-gray-100 dark:border-[#363636]">
+              <span class="text-xs font-bold text-gray-700 dark:text-gray-200"><i class="fa-solid fa-film text-accent mr-1"></i> Animated GIFs</span>
+              <button type="button" onclick="closeGifPicker()" class="text-gray-400 hover:text-gray-700 dark:hover:text-white text-xs px-1.5 py-0.5 rounded-md">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+            <form onsubmit="handleGifSearchSubmit(event)" class="flex gap-1.5 mb-2">
+              <input id="gifSearchInput" type="text" placeholder="Search reaction GIFs..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-gray-100 dark:bg-[#1E1E1E] border border-gray-200 dark:border-[#3A3A3A] text-xs outline-none focus:border-accent" />
+              <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-accent text-white text-xs font-semibold shrink-0">Go</button>
+            </form>
+            <div id="gifResultsGrid" class="grid grid-cols-2 gap-1.5 max-h-56 overflow-y-auto"></div>
+          </div>
+
+          <!-- View-Once Pending Photo Banner -->
+          <div id="viewOnceBanner" class="hidden mb-2 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 text-amber-800 dark:text-amber-300 font-semibold min-w-0">
+              <span class="w-5 h-5 rounded-full bg-amber-500 text-white flex items-center justify-center text-[10px] font-bold shrink-0">1</span>
+              <span class="truncate">Next photo will be sent as <b>View Once</b> (self-destructs after viewing)</span>
+            </div>
+            <button type="button" onclick="toggleViewOnceMode(false)" class="text-amber-700 dark:text-amber-300 hover:underline text-[11px] font-bold shrink-0">Cancel</button>
           </div>
 
           <div id="composerContextBanner" class="hidden mb-2 px-3 py-1.5 rounded-xl bg-accent-soft border-l-4 border-accent flex items-center justify-between gap-2 text-xs">
@@ -546,13 +620,20 @@
                 <button type="button" id="emojiTriggerBtn" onclick="toggleEmojiPicker(event)" title="Send Emoji" class="p-2 rounded-lg hover:bg-gray-200/70 dark:hover:bg-[#353535] text-gray-600 dark:text-gray-300 text-sm shrink-0 transition">
                   <i class="fa-regular fa-face-smile pointer-events-none"></i>
                 </button>
-                <button type="button" onclick="triggerImageUpload()" title="Send Picture" class="p-2 rounded-lg hover:bg-gray-200/70 dark:hover:bg-[#353535] text-gray-600 dark:text-gray-300 text-sm shrink-0 transition">
+                <button type="button" id="gifTriggerBtn" onclick="toggleGifPicker(event)" title="Send Animated GIF" class="px-2 py-1.5 rounded-lg hover:bg-gray-200/70 dark:hover:bg-[#353535] text-gray-600 dark:text-gray-300 text-xs font-bold shrink-0 transition">
+                  GIF
+                </button>
+                <button type="button" onclick="triggerImageUpload(false)" title="Send Picture" class="p-2 rounded-lg hover:bg-gray-200/70 dark:hover:bg-[#353535] text-gray-600 dark:text-gray-300 text-sm shrink-0 transition">
                   <i class="fa-regular fa-image"></i>
+                </button>
+                <button type="button" id="viewOnceTriggerBtn" onclick="triggerImageUpload(true)" title="Send View-Once Photo" class="px-2 py-1.5 rounded-lg hover:bg-amber-500/15 text-amber-600 dark:text-amber-400 text-xs font-bold flex items-center gap-1 shrink-0 transition">
+                  <span class="w-4 h-4 rounded-full border border-current flex items-center justify-center text-[10px]">1</span>
+                  <span class="hidden md:inline">View Once</span>
                 </button>
                 <button type="button" onclick="triggerFileUpload()" title="Attach File" class="p-2 rounded-lg hover:bg-gray-200/70 dark:hover:bg-[#353535] text-gray-600 dark:text-gray-300 text-sm shrink-0 transition">
                   <i class="fa-solid fa-paperclip"></i>
                 </button>
-                <button type="button" onclick="toggleMusicModal()" title="YouTube Music Player & Share Song" class="p-2 rounded-lg hover:bg-rose-500/10 text-rose-600 text-sm shrink-0 transition">
+                <button type="button" onclick="toggleMusicModal()" title="Audio Player, Playlists & Listen Party" class="p-2 rounded-lg hover:bg-rose-500/10 text-rose-600 text-sm shrink-0 transition">
                   <i class="fa-brands fa-youtube"></i>
                 </button>
                 <button type="button" id="micRecordBtn" onclick="startVoiceRecording()" title="Record Voice Message" class="p-2 rounded-lg hover:bg-gray-200/70 dark:hover:bg-[#353535] text-gray-600 dark:text-gray-300 text-sm shrink-0 transition">
@@ -580,7 +661,7 @@
       <div class="max-w-3xl mx-auto space-y-5">
         <div>
           <h1 class="text-xl sm:text-2xl font-bold">Settings</h1>
-          <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400">Personalize your Teams appearance, sound alerts, cloud sync, and privacy.</p>
+          <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400">Personalize your Teams appearance, notification chimes, cloud sync, and privacy.</p>
         </div>
 
         <div class="bg-white dark:bg-[#242424] rounded-xl border border-gray-200 dark:border-[#333333] p-4 sm:p-5 fluent-shadow flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -601,19 +682,18 @@
           </div>
         </div>
 
-        <div class="bg-white dark:bg-[#242424] rounded-xl border border-gray-200 dark:border-[#333333] p-4 sm:p-5 fluent-shadow flex items-center justify-between gap-3">
-          <div>
-            <h3 class="font-semibold text-sm">Incoming Message Notification Sound</h3>
-            <p class="text-xs text-gray-500 dark:text-gray-400">Play a Teams chime whenever a new message arrives</p>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <button type="button" onclick="playIncomingNotificationSound(true)" class="px-2.5 py-1.5 rounded-lg border border-gray-300 dark:border-[#3A3A3A] text-xs font-medium hover:bg-gray-100 dark:hover:bg-[#303030]">
-              <i class="fa-solid fa-volume-high mr-1 text-accent"></i> Test
-            </button>
-            <button type="button" id="toggleSoundBtn" onclick="toggleNotificationSound()" class="px-3 py-1.5 rounded-lg bg-accent text-white text-xs font-semibold transition">
+        <!-- Default & Built-In Notification Sounds -->
+        <div class="bg-white dark:bg-[#242424] rounded-xl border border-gray-200 dark:border-[#333333] p-4 sm:p-5 fluent-shadow space-y-3">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <h3 class="font-semibold text-sm">Default Notification Sound</h3>
+              <p class="text-xs text-gray-500 dark:text-gray-400">Choose your default chime (you can also set per-contact chimes inside any chat)</p>
+            </div>
+            <button type="button" id="toggleSoundBtn" onclick="toggleNotificationSound()" class="px-3 py-1.5 rounded-lg bg-accent text-white text-xs font-semibold shrink-0 transition">
               Enabled
             </button>
           </div>
+          <div id="defaultSoundOptionsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
         </div>
 
         <div class="bg-white dark:bg-[#242424] rounded-xl border border-gray-200 dark:border-[#333333] p-4 sm:p-5 fluent-shadow space-y-3">
@@ -760,7 +840,7 @@
       </div>
       <div class="p-5 space-y-4">
         <p class="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">
-          Share this link with your smartphone or friends. When they open it and create an account, they will appear automatically in your <b>People</b> search and can message you in real time!
+          Share this link with your smartphone or friends. When they open it and create an account, or when you search their exact username/nickname, you can start a conversation immediately!
         </p>
 
         <div>
@@ -772,78 +852,262 @@
             </button>
           </div>
         </div>
-
-        <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/60 text-xs space-y-1">
-          <div class="font-bold text-emerald-700 dark:text-emerald-300"><i class="fa-solid fa-cloud-arrow-up mr-1"></i> Cloud Sync Ready</div>
-          <p class="text-[11px] text-gray-600 dark:text-gray-300 leading-relaxed">
-            Your app is connected to Firebase Firestore (<code>team-app-9bea5</code>). Make sure your hosted domain (e.g. <code>username.github.io</code>) is listed under Firebase <b>Authentication → Settings → Authorized domains</b>.
-          </p>
-        </div>
       </div>
     </div>
   </div>
 
   <!-- =====================================================================
-       MODAL 2: YOUTUBE MUSIC SEARCH & BACKGROUND PLAYER
+       MODAL 2: UPGRADED AUDIO PLAYER, PLAYLISTS & 4-USER LISTEN PARTY
        ===================================================================== -->
   <div id="musicModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="bg-white dark:bg-[#242424] w-full max-w-lg rounded-2xl border border-gray-200 dark:border-[#383838] fluent-shadow overflow-hidden animate-pop flex flex-col max-h-[85dvh]">
-      <div class="px-5 py-4 border-b border-gray-200 dark:border-[#333] flex items-center justify-between shrink-0">
+    <div class="bg-white dark:bg-[#242424] w-full max-w-lg rounded-2xl border border-gray-200 dark:border-[#383838] fluent-shadow overflow-hidden animate-pop flex flex-col max-h-[88dvh]">
+      <div class="px-5 py-3.5 border-b border-gray-200 dark:border-[#333] flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2">
           <i class="fa-brands fa-youtube text-rose-600 text-lg"></i>
           <div>
-            <h3 class="font-bold text-sm sm:text-base leading-tight">YouTube Background Music</h3>
-            <p class="text-[11px] text-gray-500">Search live songs or paste a YouTube link to play while chatting</p>
+            <h3 class="font-bold text-sm sm:text-base leading-tight">Audio Studio, Playlists & Listen Party</h3>
+            <p class="text-[11px] text-gray-500">Queue playlists, adjust volume, or listen in sync with up to 4 users</p>
           </div>
         </div>
         <button type="button" onclick="closeModal('musicModal')" class="text-gray-400 hover:text-gray-600 p-1"><i class="fa-solid fa-xmark"></i></button>
       </div>
 
-      <div class="p-4 space-y-3 overflow-y-auto">
-        <form onsubmit="handleMusicSearchSubmit(event)" class="flex gap-2">
-          <div class="relative flex-1 min-w-0">
-            <i class="fa-solid fa-magnifying-glass text-xs text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-            <input id="musicSearchInput" type="text" placeholder="Search any song, artist, or paste YouTube URL..." class="w-full pl-8 pr-3 py-2 rounded-xl bg-gray-100 dark:bg-[#1B1B1B] border border-gray-200 dark:border-[#383838] text-xs sm:text-sm outline-none focus:border-rose-500" />
-          </div>
-          <button type="submit" id="musicSearchSubmitBtn" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shrink-0 transition">
-            Search
-          </button>
-        </form>
+      <!-- Tabs: Discover / Playlists & Queue / Listen Party -->
+      <div class="grid grid-cols-3 border-b border-gray-200 dark:border-[#333] bg-gray-50 dark:bg-[#1C1C1C] shrink-0">
+        <button type="button" id="musicTabDiscover" onclick="switchMusicModalTab('discover')" class="py-2.5 text-xs font-bold border-b-2 border-rose-600 text-rose-600 bg-white dark:bg-[#242424]">
+          <i class="fa-solid fa-magnifying-glass mr-1"></i> Discover
+        </button>
+        <button type="button" id="musicTabPlaylists" onclick="switchMusicModalTab('playlists')" class="py-2.5 text-xs font-bold border-b-2 border-transparent text-gray-500">
+          <i class="fa-solid fa-list-ul mr-1"></i> Playlists & Queue
+        </button>
+        <button type="button" id="musicTabParty" onclick="switchMusicModalTab('party')" class="py-2.5 text-xs font-bold border-b-2 border-transparent text-gray-500">
+          <i class="fa-solid fa-headphones mr-1"></i> Listen Party
+        </button>
+      </div>
 
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-          <button type="button" onclick="filterMusicCategory('lofi')" class="px-2.5 py-1 rounded-full bg-gray-100 dark:bg-[#303030] hover:bg-rose-500/15 hover:text-rose-600 text-[11px] font-semibold shrink-0 transition">Lo-Fi Focus</button>
-          <button type="button" onclick="filterMusicCategory('pop')" class="px-2.5 py-1 rounded-full bg-gray-100 dark:bg-[#303030] hover:bg-rose-500/15 hover:text-rose-600 text-[11px] font-semibold shrink-0 transition">Pop & Hits</button>
-          <button type="button" onclick="filterMusicCategory('jazz')" class="px-2.5 py-1 rounded-full bg-gray-100 dark:bg-[#303030] hover:bg-rose-500/15 hover:text-rose-600 text-[11px] font-semibold shrink-0 transition">Chill Jazz</button>
-          <button type="button" onclick="filterMusicCategory('synth')" class="px-2.5 py-1 rounded-full bg-gray-100 dark:bg-[#303030] hover:bg-rose-500/15 hover:text-rose-600 text-[11px] font-semibold shrink-0 transition">Synthwave</button>
+      <div class="p-4 space-y-3 overflow-y-auto flex-1">
+        <!-- Now Playing & Volume Controls -->
+        <div id="modalNowPlayingCard" class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 space-y-2.5">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-lg bg-rose-600 text-white flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-music"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-rose-600" id="modalNowPlayingStatus">Ready to Play</div>
+                <div id="modalNowPlayingTitle" class="text-xs font-bold truncate">Select a track or playlist below</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="playNextInQueue()" title="Next Track in Queue" class="w-8 h-8 rounded-lg bg-gray-200 dark:bg-[#333] text-gray-700 dark:text-gray-200 flex items-center justify-center hover:bg-gray-300">
+                <i class="fa-solid fa-forward-step text-xs"></i>
+              </button>
+              <button type="button" onclick="toggleMusicPlayPause()" class="w-8 h-8 rounded-lg bg-rose-600 text-white flex items-center justify-center hover:bg-rose-700">
+                <i id="modalMusicPlayIcon" class="fa-solid fa-play text-xs"></i>
+              </button>
+              <button type="button" onclick="stopBackgroundMusic()" class="w-8 h-8 rounded-lg bg-gray-200 dark:bg-[#333] text-gray-700 dark:text-gray-200 flex items-center justify-center hover:bg-gray-300">
+                <i class="fa-solid fa-stop text-xs"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Volume Slider & Buttons -->
+          <div class="flex items-center gap-2 pt-1 border-t border-rose-500/20">
+            <button type="button" onclick="toggleMusicMute()" title="Mute / Unmute" class="text-rose-600 hover:text-rose-700 text-xs w-6 text-center shrink-0">
+              <i id="modalVolumeIcon" class="fa-solid fa-volume-high"></i>
+            </button>
+            <button type="button" onclick="adjustMusicVolume(-10)" class="px-1.5 py-0.5 rounded bg-white/80 dark:bg-[#2C2C2C] text-[10px] font-bold">-</button>
+            <input id="musicVolumeSlider" type="range" min="0" max="100" value="80" oninput="setMusicVolume(this.value)" class="flex-1 accent-rose-600 cursor-pointer" />
+            <button type="button" onclick="adjustMusicVolume(10)" class="px-1.5 py-0.5 rounded bg-white/80 dark:bg-[#2C2C2C] text-[10px] font-bold">+</button>
+            <span id="musicVolumeLabel" class="text-[10px] font-mono font-bold w-8 text-right shrink-0">80%</span>
+          </div>
         </div>
 
-        <div id="modalNowPlayingCard" class="hidden p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-9 h-9 rounded-lg bg-rose-600 text-white flex items-center justify-center shrink-0">
-              <i class="fa-solid fa-music"></i>
+        <!-- TAB 1: DISCOVER -->
+        <div id="musicPaneDiscover" class="space-y-3">
+          <form onsubmit="handleMusicSearchSubmit(event)" class="flex gap-2">
+            <div class="relative flex-1 min-w-0">
+              <i class="fa-solid fa-magnifying-glass text-xs text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="musicSearchInput" type="text" placeholder="Search any song, artist, or paste YouTube URL..." class="w-full pl-8 pr-3 py-2 rounded-xl bg-gray-100 dark:bg-[#1B1B1B] border border-gray-200 dark:border-[#383838] text-xs sm:text-sm outline-none focus:border-rose-500" />
             </div>
-            <div class="min-w-0">
-              <div class="text-[10px] font-bold uppercase tracking-wider text-rose-600">Now Playing in Background</div>
-              <div id="modalNowPlayingTitle" class="text-xs font-bold truncate">Track Title</div>
-            </div>
+            <button type="submit" id="musicSearchSubmitBtn" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shrink-0 transition">
+              Search
+            </button>
+          </form>
+
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <button type="button" onclick="filterMusicCategory('lofi')" class="px-2.5 py-1 rounded-full bg-gray-100 dark:bg-[#303030] hover:bg-rose-500/15 hover:text-rose-600 text-[11px] font-semibold shrink-0 transition">Lo-Fi Focus</button>
+            <button type="button" onclick="filterMusicCategory('pop')" class="px-2.5 py-1 rounded-full bg-gray-100 dark:bg-[#303030] hover:bg-rose-500/15 hover:text-rose-600 text-[11px] font-semibold shrink-0 transition">Pop & Hits</button>
+            <button type="button" onclick="filterMusicCategory('jazz')" class="px-2.5 py-1 rounded-full bg-gray-100 dark:bg-[#303030] hover:bg-rose-500/15 hover:text-rose-600 text-[11px] font-semibold shrink-0 transition">Chill Jazz</button>
+            <button type="button" onclick="filterMusicCategory('synth')" class="px-2.5 py-1 rounded-full bg-gray-100 dark:bg-[#303030] hover:bg-rose-500/15 hover:text-rose-600 text-[11px] font-semibold shrink-0 transition">Synthwave</button>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="toggleMusicPlayPause()" class="w-8 h-8 rounded-lg bg-rose-600 text-white flex items-center justify-center hover:bg-rose-700">
-              <i id="modalMusicPlayIcon" class="fa-solid fa-pause text-xs"></i>
+
+          <div id="musicResultsList" class="space-y-2 max-h-60 overflow-y-auto pr-0.5"></div>
+        </div>
+
+        <!-- TAB 2: PLAYLISTS & QUEUE -->
+        <div id="musicPanePlaylists" class="hidden space-y-3">
+          <form onsubmit="handleCreatePlaylist(event)" class="flex gap-2">
+            <input id="newPlaylistNameInput" type="text" required placeholder="New playlist name (e.g. Late Night Coding)..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-gray-100 dark:bg-[#1B1B1B] border border-gray-200 dark:border-[#383838] text-xs outline-none focus:border-rose-500" />
+            <button type="submit" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shrink-0">
+              + Create
             </button>
-            <button type="button" onclick="stopBackgroundMusic()" class="w-8 h-8 rounded-lg bg-gray-200 dark:bg-[#333] text-gray-700 dark:text-gray-200 flex items-center justify-center hover:bg-gray-300">
-              <i class="fa-solid fa-stop text-xs"></i>
-            </button>
+          </form>
+
+          <div class="space-y-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-gray-500">Your Playlists</div>
+            <div id="userPlaylistsContainer" class="space-y-2"></div>
+          </div>
+
+          <div class="space-y-2 pt-2 border-t border-gray-200 dark:border-[#333]">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-gray-500">Up Next Queue</span>
+              <button type="button" onclick="clearMusicQueue()" class="text-[11px] text-rose-600 hover:underline">Clear Queue</button>
+            </div>
+            <div id="musicQueueContainer" class="space-y-1.5"></div>
           </div>
         </div>
 
-        <div id="musicResultsList" class="space-y-2 max-h-64 overflow-y-auto pr-0.5"></div>
+        <!-- TAB 3: LISTEN PARTY (Up to 4 Users in Active Chat/Group) -->
+        <div id="musicPaneParty" class="hidden space-y-3">
+          <div class="p-3.5 rounded-xl bg-gradient-to-br from-rose-500/10 to-indigo-500/10 border border-rose-500/25 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div>
+                <h4 class="text-xs font-bold text-rose-600 dark:text-rose-400"><i class="fa-solid fa-headphones mr-1"></i> Synchronized Listen Party</h4>
+                <p class="text-[11px] text-gray-600 dark:text-gray-300">Up to 4 participants in the active chat/group can listen to the exact same track in sync.</p>
+              </div>
+              <span id="partyModalCapacityBadge" class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-bold shrink-0">0 / 4</span>
+            </div>
+
+            <div id="partyParticipantsList" class="space-y-1.5"></div>
+
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" id="partyStartOrJoinBtn" onclick="toggleJoinActiveChatParty()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition">
+                Start / Join Listen Party
+              </button>
+              <button type="button" id="partySyncNowBtn" onclick="syncMyPlaybackToParty()" class="hidden px-3 py-2 rounded-xl border border-rose-500 text-rose-600 text-xs font-semibold hover:bg-rose-500/10 transition">
+                <i class="fa-solid fa-rotate mr-1"></i> Broadcast Current Track
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- =====================================================================
-       MODAL 3: CREATE NEW USER
+       MODAL 3: START DEDICATED PRIVATE CHAT (Exact Username / Nickname)
+       ===================================================================== -->
+  <div id="privateChatModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white dark:bg-[#242424] w-full max-w-md rounded-2xl border border-gray-200 dark:border-[#383838] fluent-shadow overflow-hidden animate-pop">
+      <div class="px-5 py-4 border-b border-gray-200 dark:border-[#333] flex items-center justify-between">
+        <h3 class="font-bold text-base"><i class="fa-solid fa-user-secret text-accent mr-1.5"></i> Start Dedicated Private Chat</h3>
+        <button type="button" onclick="closeModal('privateChatModal')" class="text-gray-400 hover:text-gray-600 p-1"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-5 space-y-3.5">
+        <p class="text-xs text-gray-500 dark:text-gray-400">
+          For privacy, the public user directory is hidden. Enter the exact <b>@username</b> or <b>nickname</b> of the person you want to message privately.
+        </p>
+        <form onsubmit="handleExactPrivateChatSearch(event)" class="flex gap-2">
+          <input id="privateChatSearchInput" type="text" required placeholder="Exact @username or display name..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-gray-100 dark:bg-[#1B1B1B] border border-gray-200 dark:border-[#383838] text-sm outline-none focus:border-accent" />
+          <button type="submit" class="px-3.5 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold shrink-0">Find</button>
+        </form>
+        <div id="privateChatSearchResult" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 4: GROUP SETTINGS (Custom Picture, Rename, Add Members, Delete)
+       ===================================================================== -->
+  <div id="groupSettingsModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white dark:bg-[#242424] w-full max-w-md rounded-2xl border border-gray-200 dark:border-[#383838] fluent-shadow overflow-hidden animate-pop">
+      <div class="px-5 py-4 border-b border-gray-200 dark:border-[#333] flex items-center justify-between">
+        <h3 class="font-bold text-base"><i class="fa-solid fa-sliders text-accent mr-1.5"></i> Group Settings</h3>
+        <button type="button" onclick="closeModal('groupSettingsModal')" class="text-gray-400 hover:text-gray-600 p-1"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-5 space-y-4 max-h-[85dvh] overflow-y-auto">
+        <!-- Group Avatar Upload & Icon Picker -->
+        <div class="flex flex-col items-center gap-2">
+          <div id="editGroupAvatarPreview" class="w-16 h-16 rounded-full overflow-hidden ring-4 ring-[var(--accent-soft)] flex items-center justify-center text-2xl bg-accent-soft text-accent font-bold"></div>
+          <div class="flex items-center gap-2">
+            <label class="px-3 py-1 rounded-lg bg-accent-soft text-accent hover:bg-accent hover:text-white text-xs font-semibold cursor-pointer transition">
+              <i class="fa-solid fa-camera mr-1"></i> Upload Group Picture
+              <input type="file" accept="image/*" class="hidden" onchange="handleEditGroupImageUpload(event)" />
+            </label>
+          </div>
+          <div id="editGroupIconRow" class="flex gap-1.5 pt-1"></div>
+        </div>
+
+        <!-- Edit Group Name -->
+        <div>
+          <label class="block text-xs font-semibold mb-1">Group Name</label>
+          <div class="flex gap-2">
+            <input id="editGroupNameInput" type="text" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-gray-50 dark:bg-[#1C1C1C] border border-gray-300 dark:border-[#3C3C3C] text-sm outline-none focus:border-accent" />
+            <button type="button" onclick="saveGroupMetadataEdits()" class="px-3.5 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold shrink-0">Save</button>
+          </div>
+        </div>
+
+        <!-- Current Members -->
+        <div class="space-y-1.5">
+          <div class="text-xs font-semibold">Current Members</div>
+          <div id="groupSettingsCurrentMembers" class="space-y-1.5 max-h-36 overflow-y-auto p-2 rounded-xl bg-gray-50 dark:bg-[#1B1B1B] border border-gray-200 dark:border-[#343434]"></div>
+        </div>
+
+        <!-- Add New Members by Exact Username / Nickname -->
+        <div class="space-y-1.5">
+          <label class="block text-xs font-semibold">Add Member (Exact @username or nickname)</label>
+          <form onsubmit="handleAddMemberToGroup(event)" class="flex gap-2">
+            <input id="addGroupMemberSearchInput" type="text" placeholder="Type exact username or nickname..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-gray-50 dark:bg-[#1C1C1C] border border-gray-300 dark:border-[#3C3C3C] text-xs outline-none focus:border-accent" />
+            <button type="submit" class="px-3 py-2 rounded-xl bg-accent text-white text-xs font-semibold shrink-0">+ Add</button>
+          </form>
+        </div>
+
+        <!-- Delete Group for All Members -->
+        <div class="pt-3 border-t border-gray-200 dark:border-[#333] flex items-center justify-between">
+          <span class="text-[11px] text-gray-500">Permanently remove this group</span>
+          <button type="button" onclick="deleteCurrentGroupForAll()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition">
+            <i class="fa-solid fa-trash-can mr-1"></i> Delete Group
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 5: PER-CONTACT CUSTOM NOTIFICATION SOUND
+       ===================================================================== -->
+  <div id="contactSoundModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white dark:bg-[#242424] w-full max-w-sm rounded-2xl border border-gray-200 dark:border-[#383838] fluent-shadow overflow-hidden animate-pop">
+      <div class="px-5 py-4 border-b border-gray-200 dark:border-[#333] flex items-center justify-between">
+        <h3 class="font-bold text-base"><i class="fa-solid fa-bell text-accent mr-1.5"></i> Contact Notification Sound</h3>
+        <button type="button" onclick="closeModal('contactSoundModal')" class="text-gray-400 hover:text-gray-600 p-1"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-4 space-y-3">
+        <p class="text-xs text-gray-500">Assign a custom chime when <b id="contactSoundTargetName">this contact</b> sends you a message:</p>
+        <div id="contactSoundOptionsList" class="space-y-1.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 6: VIEW-ONCE PHOTO SECURE VIEWER
+       ===================================================================== -->
+  <div id="viewOnceViewerModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex flex-col items-center justify-center p-4">
+    <div class="w-full max-w-lg flex items-center justify-between text-white mb-3">
+      <div class="flex items-center gap-2 text-xs font-semibold">
+        <span class="w-6 h-6 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold">1</span>
+        <span>View-Once Photo • Will self-destruct upon closing</span>
+      </div>
+      <button type="button" onclick="closeAndExpireViewOncePhoto()" class="px-3.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition">
+        Close & Delete
+      </button>
+    </div>
+    <img id="viewOnceViewerImage" src="" alt="View Once Media" class="max-w-full max-h-[78dvh] rounded-2xl shadow-2xl border border-white/15" />
+  </div>
+
+  <!-- =====================================================================
+       MODAL 7: CREATE NEW USER
        ===================================================================== -->
   <div id="createUserModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3">
     <div class="bg-white dark:bg-[#242424] w-full max-w-md rounded-2xl border border-gray-200 dark:border-[#383838] fluent-shadow overflow-hidden animate-pop">
@@ -861,7 +1125,7 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold mb-1">Full Name *</label>
+            <label class="block text-xs font-semibold mb-1">Full Name / Nickname *</label>
             <input id="newUserNameInput" type="text" required placeholder="e.g. Jordan Lee" oninput="updateNewUserAvatarPreview()" class="w-full px-3 py-2 rounded-lg bg-gray-50 dark:bg-[#1C1C1C] border border-gray-300 dark:border-[#3C3C3C] text-sm focus:outline-none focus:border-accent" />
           </div>
           <div>
@@ -911,7 +1175,7 @@
   </div>
 
   <!-- =====================================================================
-       MODAL 4: EDIT PROFILE / CHANGE PHOTO
+       MODAL 8: EDIT PROFILE / CHANGE PHOTO
        ===================================================================== -->
   <div id="editProfileModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3">
     <div class="bg-white dark:bg-[#242424] w-full max-w-md rounded-2xl border border-gray-200 dark:border-[#383838] fluent-shadow overflow-hidden animate-pop">
@@ -954,7 +1218,7 @@
   </div>
 
   <!-- =====================================================================
-       MODAL 5: CREATE GROUP CHAT
+       MODAL 9: CREATE GROUP CHAT (With Custom Group Picture Upload & Exact Search)
        ===================================================================== -->
   <div id="createGroupModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3">
     <div class="bg-white dark:bg-[#242424] w-full max-w-md rounded-2xl border border-gray-200 dark:border-[#383838] fluent-shadow overflow-hidden animate-pop">
@@ -962,20 +1226,34 @@
         <h3 class="font-bold text-base">Create Group Chat</h3>
         <button type="button" onclick="closeModal('createGroupModal')" class="text-gray-400 hover:text-gray-600 p-1"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <form onsubmit="handleCreateGroupSubmit(event)" class="p-5 space-y-4">
+      <form onsubmit="handleCreateGroupSubmit(event)" class="p-5 space-y-3.5 max-h-[85dvh] overflow-y-auto">
+        <div class="flex flex-col items-center gap-2">
+          <div id="newGroupAvatarPreview" class="w-16 h-16 rounded-full overflow-hidden ring-4 ring-[var(--accent-soft)] flex items-center justify-center text-2xl bg-accent-soft text-accent font-bold">
+            🚀
+          </div>
+          <label class="px-3 py-1 rounded-lg bg-accent-soft text-accent hover:bg-accent hover:text-white text-xs font-semibold cursor-pointer transition">
+            <i class="fa-solid fa-camera mr-1"></i> Upload Custom Group Picture
+            <input type="file" accept="image/*" class="hidden" onchange="handleNewGroupImageUpload(event)" />
+          </label>
+        </div>
+
         <div>
           <label class="block text-xs font-semibold mb-1">Group Name *</label>
           <input id="groupNameInput" type="text" required placeholder="e.g. Design Sprint Team" class="w-full px-3 py-2 rounded-lg bg-gray-50 dark:bg-[#1C1C1C] border border-gray-300 dark:border-[#3C3C3C] text-sm focus:outline-none focus:border-accent" />
         </div>
 
         <div>
-          <label class="block text-xs font-semibold mb-1">Group Icon</label>
+          <label class="block text-xs font-semibold mb-1">Or Choose Group Icon</label>
           <div id="groupIconPicker" class="flex gap-2"></div>
         </div>
 
-        <div>
-          <label class="block text-xs font-semibold mb-1.5">Select Members *</label>
-          <div id="groupMembersChecklist" class="max-h-44 overflow-y-auto space-y-1.5 p-2 rounded-xl bg-gray-50 dark:bg-[#1B1B1B] border border-gray-200 dark:border-[#343434]"></div>
+        <div class="space-y-2">
+          <label class="block text-xs font-semibold">Add Members by Exact @username or Nickname *</label>
+          <div class="flex gap-1.5">
+            <input id="groupMemberExactInput" type="text" placeholder="Type exact username or nickname..." class="flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-gray-50 dark:bg-[#1C1C1C] border border-gray-300 dark:border-[#3C3C3C] text-xs outline-none focus:border-accent" />
+            <button type="button" onclick="addExactUserToNewGroupList()" class="px-3 py-1.5 rounded-lg bg-accent text-white text-xs font-semibold shrink-0">+ Add</button>
+          </div>
+          <div id="groupMembersChecklist" class="max-h-36 overflow-y-auto space-y-1.5 p-2 rounded-xl bg-gray-50 dark:bg-[#1B1B1B] border border-gray-200 dark:border-[#343434]"></div>
         </div>
 
         <div class="flex justify-end gap-2 pt-2 border-t border-gray-200 dark:border-[#333]">
@@ -987,12 +1265,12 @@
   </div>
 
   <!-- =====================================================================
-       MODAL 6: SWITCH ACCOUNT
+       MODAL 10: SWITCH ACCOUNT (Only Saved Accounts on This Device)
        ===================================================================== -->
   <div id="switchUserModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3">
     <div class="bg-white dark:bg-[#242424] w-full max-w-sm rounded-2xl border border-gray-200 dark:border-[#383838] fluent-shadow overflow-hidden animate-pop">
       <div class="px-5 py-4 border-b border-gray-200 dark:border-[#333] flex items-center justify-between">
-        <h3 class="font-bold text-base">Switch Active Account</h3>
+        <h3 class="font-bold text-base">Switch Account</h3>
         <button type="button" onclick="closeModal('switchUserModal')" class="text-gray-400 hover:text-gray-600 p-1"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="p-4 space-y-3">
@@ -1012,7 +1290,7 @@
             + Create Account
           </button>
           <button type="button" onclick="closeModal('switchUserModal'); signOutToAuthScreen();" class="py-2 rounded-xl bg-gray-100 dark:bg-[#303030] text-xs font-semibold hover:bg-gray-200 dark:hover:bg-[#3A3A3A] transition">
-            <i class="fa-solid fa-right-from-bracket mr-1"></i> Sign Out
+            <i class="fa-solid fa-right-from-bracket mr-1"></i> Sign In Other
           </button>
         </div>
       </div>
@@ -1020,7 +1298,7 @@
   </div>
 
   <!-- =====================================================================
-       MODAL 7: IMAGE LIGHTBOX & CONFIRMATION DIALOG
+       MODAL 11: IMAGE LIGHTBOX & CONFIRMATION DIALOG
        ===================================================================== -->
   <div id="imageLightboxModal" onclick="closeModal('imageLightboxModal')" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 cursor-zoom-out">
     <img id="lightboxImage" src="" alt="Preview" class="max-w-full max-h-[85dvh] rounded-xl shadow-2xl" />
@@ -1044,14 +1322,14 @@
   </div>
 
   <!-- =====================================================================
-       APPLICATION LOGIC (Firebase Cloud Sync + Local Fallback + Media + Music)
+       APPLICATION LOGIC (Firebase Cloud Sync + Privacy + Listen Party + Media)
        ===================================================================== -->
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
     import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
     import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 
-    const STORAGE_KEY = 'ms_teams_fluent_cloud_v2';
+    const STORAGE_KEY = 'ms_teams_fluent_cloud_v3';
     const CUSTOM_FB_KEY = 'ms_teams_custom_firebase_cfg_v1';
 
     const COLOR_PALETTES = [
@@ -1076,6 +1354,15 @@
       { id: 'mint', name: 'Mint Breeze', cssClass: 'chat-bg-mint' }
     ];
 
+    const NOTIFICATION_SOUNDS = [
+      { id: 'teams_classic', name: 'Teams Classic', desc: 'Crisp two-tone chime' },
+      { id: 'crystal_drop', name: 'Crystal Drop', desc: 'Bright glass bell ping' },
+      { id: 'soft_marimba', name: 'Soft Marimba', desc: 'Warm wooden triad' },
+      { id: 'cosmic_pulse', name: 'Cosmic Pulse', desc: 'Futuristic synth chirp' },
+      { id: 'gentle_breeze', name: 'Gentle Breeze', desc: 'Calm ascending note' },
+      { id: 'retro_arcade', name: 'Retro Coin', desc: 'Playful 8-bit alert' }
+    ];
+
     const AVATAR_COLORS = ['#5B5FC7', '#0078D4', '#0F7B6C', '#C4314B', '#D97706', '#7C3AED', '#059669', '#2563EB'];
 
     const PRESET_AVATARS = [
@@ -1085,11 +1372,50 @@
       { id: 'p4', label: 'Leaf', bg: '#DCFCE7', fg: '#15803D', svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" fill="#DCFCE7"/><path d="M32 14C20 22 18 38 32 50C46 38 44 22 32 14Z" fill="#16A34A"/><path d="M32 20V46" stroke="#DCFCE7" stroke-width="2.5" stroke-linecap="round"/></svg>` }
     ];
 
-    const EMOJI_LIST = [
-      '😀','😂','🥰','😎','🤔','🙌','👍','❤️','🔥','🎉','🚀','👏','💯','✨','🙏','😊',
-      '🥳','🤩','😅','😭','😮','😴','🤝','💡','📌','✅','⚡','🎯','☕','🍕','🎵','🌟',
-      '😍','😘','😜','🤗','🫡','🥹','😇','🤣','😱','😤','🫶','💪','👌','✌️','🤞','👏',
-      '🎈','🎁','🏆','💎','🌈','☀️','🌙','⭐','🍀','🐶','🐱','🦊','🐼','🍔','🍩','🥂'
+    const EMOJI_CATEGORIES = [
+      {
+        id: 'smileys',
+        icon: '😀',
+        label: 'Smileys',
+        items: ['😀','😃','😄','😁','😆','😅','🤣','😂','🙂','🙃','😉','😊','😇','🥰','😍','🤩','😘','😗','😚','😙','🥲','😋','😛','😜','🤪','😝','🤑','🤗','🤭','🤫','🤔','🤐','🤨','😐','😑','😶','😏','😒','🙄','😬','🤥','😌','😔','😪','🤤','😴','😷','🤒','🤕','🤢','🤮','🤧','🥵','🥶','🥴','😵','🤯','🤠','🥳','🥸','😎','🤓','🧐','😕','😟','🙁','😮','😯','😲','😳','🥺','😦','😧','😨','😰','😥','😢','😭','😱','😖','😣','😞','😓','😩','😫','🥱','😤','😡','😠','🤬']
+      },
+      {
+        id: 'gestures',
+        icon: '🙌',
+        label: 'Gestures',
+        items: ['👋','🤚','🖐️','✋','🖖','👌','🤌','🤏','✌️','🤞','🤟','🤘','🤙','👈','👉','👆','🖕','👇','☝️','👍','👎','✊','👊','🤛','🤜','👏','🙌','👐','🤲','🤝','🙏','✍️','💅','🤳','💪','🦾','🦿','🦵','🦶','👂','🦻','👃','🧠','🫀','🫁','🦷','🦴','👀','👁️','👅','👄','🫶','🫰','🫳','🫴','🫵','🫱','🫲']
+      },
+      {
+        id: 'hearts',
+        icon: '❤️',
+        label: 'Hearts & Symbols',
+        items: ['❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💔','❣️','💕','💞','💓','💗','💖','💘','💝','💟','☮️','✝️','☪️','🕉️','☸️','✡️','🔯','🕎','☯️','☦️','🛐','⛎','♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓','🆔','⚛️','🉑','☢️','☣️','📴','📳','🈶','🈚','🈸','🈺','🈷️','✴️','🆚','💮','🉐','㊙️','祝','🈴','🈵','🈹','🈲','🅰️','🅱️','🆎','🆑','🅾️','🆘','❌','⭕','🛑','⛔','📛','🚫','💯','💢','♨️','🚷','🚯','🚳','🚱','🔞','📵','🚭']
+      },
+      {
+        id: 'objects',
+        icon: '🚀',
+        label: 'Activities & Objects',
+        items: ['🎉','🎊','🎈','🎁','🏆','🥇','🥈','🥉','⚽','🏀','🏈','⚾','🎾','🏐','🏉','🎱','🏓','🏸','🏒','⛳','🏹','🎣','🤿','🥊','🥋','🎽','🛹','🛼','🛷','⛸️','🥌','🎿','⛷️','🏂','🪂','🏋️','🤼','🤸','⛹️','🤺','🤾','🏌️','🏇','🧘','🏄','🏊','🤽','🚣','🧗','🚵','🚴','🚀','🛸','✈️','🚁','⛵','🚤','🛳️','🚗','🚕','🚙','🚌','🏎️','🚓','🚑','🚒','🚜','🚲','🛵','🏍️','🚨','💡','🔦','🏮','🪔','📱','💻','🖥️','🖨️','⌨️','🖱️','📷','📹','🎥','📞','☎️','📺','📻','🧭','⏱️','⏰','⏳','📡','🔋','🔌','💎','🔑','🗝️','🔨','🪓','⛏️','🔧','🪛','🔩','⚙️','⚖️','🔗','⛓️','🧲','🔫','💣','🧨','🔪','🗡️','⚔️','🛡️','🚬','⚰️','⚱️','🏺','🔮','📿','🧿','💈','⚗️','🔭','🔬','🕳️','🩹','🩺','💊','💉','🩸','🧬','🦠','🧫','🧪']
+      },
+      {
+        id: 'food',
+        icon: '🍕',
+        label: 'Food & Nature',
+        items: ['🍏','🍎','🍐','🍊','🍋','🍌','🍉','🍇','🍓','🫐','🍈','🍒','🍑','🥭','🍍','🥥','🥝','🍅','🍆','🥑','🥦','🥬','🥒','🌶️','🫑','🌽','🥕','🫒','🧄','🧅','🥔','🍠','🥐','🥯','🍞','🥖','🥨','🧀','🥚','🍳','🧈','🥞','🧇','🥓','🥩','🍗','🍖','🦴','🌭','🍔','🍟','🍕','🫓','🥪','🥙','🧆','🌮','🌯','🫔','🥗','🥘','🫕','🥫','🍝','🍜','🍲','🍛','🍣','🍱','🥟','🦪','🍤','🍙','🍚','🍘','🍥','🥠','🥮','🍢','🍡','🍧','🍨','🍦','🥧','🧁','🍰','🎂','🍮','🍭','🍬','🍫','🍿','🍩','🍪','🌰','🥜','🍯','🥛','🍼','🫖','☕','🍵','🧃','🥤','🧋','🍶','🍺','🍻','🥂','🍷','🥃','🍸','🍹','🧉','🍾','🧊','🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐻‍❄️','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🐔','🐧','🐦','🐤','🦆','🦅','🦉','🦇','🐺','🐗','🐴','🦄','🐝','🪱','🐛','🦋','🐌','🐞','🐜','🪰','🪲','🪳','🦟','🦗','🕷️','🐢','🐍','🦎','🦖','🦕','🐙','🦑','🦐','🦞','🦀','🐡','🐠','🐟','🐬','🐳','🐋','🦈','🐊','🐅','🐆','🦓','🦍','🦧','🐘','🦛','🦏','🐪','🐫','🦒','🦘','🦬','🐃','🐂','🐄','🐎','🐖','🐏','🐑','🦙','🐐','🦌','🐕','🐩','🦮','🐈','🐓','🦃','🦚','🦜','🦢','🦩','🕊️','🐇','🦝','🦨','🦡','🦫','🦦','🦥','🐁','🐀','🐿️','🦔','🌵','🎄','🌲','🌳','🌴','🪵','🌱','🌿','☘️','🍀','🎍','🪴','🎋','🍃','🍂','🍁','🍄','🐚','🪨','🌾','💐','🌷','🌹','🥀','🌺','🌸','🌼','🌻','🌞','🌝','🌛','🌜','🌚','🌕','🌖','🌗','🌘','🌑','🌒','🌓','🌔','🌙','🌎','🌍','🌏','🪐','💫','⭐','🌟','✨','⚡','☄️','💥','🔥','🌪️','🌈','☀️','🌤️','⛅','🌥️','☁️','🌦️','🌧️','⛈️','🌩️','🌨️','❄️','☃️','⛄','🌬️','💨','💧','💦','🫧','☔','☂️','🌊']
+      }
+    ];
+
+    const CURATED_GIFS = [
+      { title: 'Excited Yes!', url: 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExa2V6Z2R3b2U4Y3Z4b2N1Z3Q2b2F0Y2M4b2V4b2V4b2V4b2V4/3o7abKhOpu0NwenH3O/giphy.gif', tags: 'yes excited celebrate thumbs up' },
+      { title: 'Applause Bravo', url: 'https://media.giphy.com/media/l3q2XhfQ8oCkm1Ts4/giphy.gif', tags: 'clap applause bravo congrats' },
+      { title: 'Mind Blown', url: 'https://media.giphy.com/media/xT0xeJpnrWC4XWblEk/giphy.gif', tags: 'mind blown wow amazed' },
+      { title: 'Laughing Hard', url: 'https://media.giphy.com/media/10JhviFuU2gWD6/giphy.gif', tags: 'lol haha laugh funny' },
+      { title: 'Thumbs Up Cool', url: 'https://media.giphy.com/media/111ebonMs90YLu/giphy.gif', tags: 'thumbs up ok nice good' },
+      { title: 'Thinking Hmm', url: 'https://media.giphy.com/media/a5viI92PAF89q/giphy.gif', tags: 'think hmm batman wonder' },
+      { title: 'Party Dance', url: 'https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif', tags: 'dance party office celebrate' },
+      { title: 'Thank You!', url: 'https://media.giphy.com/media/osjgQPWRx3cac/giphy.gif', tags: 'thanks thank you grateful' },
+      { title: 'Facepalm Oh No', url: 'https://media.giphy.com/media/6yRVg0HWzgS88/giphy.gif', tags: 'facepalm picard oh no' },
+      { title: 'High Five!', url: 'https://media.giphy.com/media/3oEjHV0z8S7WM4MwnK/giphy.gif', tags: 'high five teamwork' }
     ];
 
     const REACTION_EMOJIS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
@@ -1115,6 +1441,9 @@
     let searchQuery = '';
     let isMobileThreadOpen = false;
     let emojiReactTargetMsgId = null;
+    let activeEmojiCategoryId = 'smileys';
+    let isNextPhotoViewOnce = false;
+    let activeViewOnceMsgId = null;
 
     let replyTargetMsg = null;
     let editingTargetMsg = null;
@@ -1122,10 +1451,28 @@
     let avatarBuilder = { mode: 'initials', color: AVATAR_COLORS[0], presetId: 'p1', customDataUrl: '' };
     let regAvatarBuilder = { mode: 'initials', color: AVATAR_COLORS[0], presetId: 'p1', customDataUrl: '' };
     let editAvatarBuilder = { mode: 'initials', color: AVATAR_COLORS[0], presetId: 'p1', customDataUrl: '' };
-    let selectedGroupIcon = GROUP_ICONS[0];
+    let newGroupBuilder = { icon: GROUP_ICONS[0], customAvatarUrl: '', selectedMemberIds: [] };
+    let editGroupBuilder = { icon: GROUP_ICONS[0], customAvatarUrl: '' };
     let pendingSwitchUserId = null;
 
-    let musicState = { videoId: null, title: '', artist: '', isPlaying: false };
+    // Upgraded Audio Player, Playlists & Listen Party State
+    let musicState = {
+      videoId: null,
+      title: '',
+      artist: '',
+      isPlaying: false,
+      volume: 80,
+      isMuted: false,
+      queue: [],
+      activePlaylistId: null
+    };
+    let activeMusicModalTab = 'discover';
+    let listenParties = {}; // { [convId]: { convId, hostId, memberIds: [], videoId, title, artist, isPlaying, updatedAt } }
+
+    // Real-Time Typing State
+    let typingStates = {}; // { [convId]: { [userId]: { userId, userName, updatedAt } } }
+    let lastTypingSentAt = 0;
+    let typingStopTimer = null;
 
     let mediaRecorder = null;
     let audioChunks = [];
@@ -1135,84 +1482,28 @@
     let activeAudioMsgId = null;
 
     // =========================================================================
-    // PERSISTENCE & DEFAULT DATA
+    // PERSISTENCE & DEFAULT DATA (Privacy-First: Empty Public Directory by Default)
     // =========================================================================
     function getDefaultState() {
-      const defaultUsers = [
-        {
-          id: 'u_alex',
-          name: 'Alex Rivera',
-          username: 'alex.rivera',
-          password: '123',
-          role: 'Lead Product Designer',
-          presence: 'online',
-          avatarType: 'initials',
-          avatarColor: '#5B5FC7',
-          avatarData: ''
-        },
-        {
-          id: 'u_maya',
-          name: 'Maya Lin',
-          username: 'maya.lin',
-          password: '123',
-          role: 'Frontend Architect',
-          presence: 'busy',
-          avatarType: 'preset',
-          avatarColor: '#0078D4',
-          avatarData: 'p1'
-        },
-        {
-          id: 'u_marcus',
-          name: 'Marcus Vance',
-          username: 'marcus.v',
-          password: '123',
-          role: 'Engineering Manager',
-          presence: 'away',
-          avatarType: 'preset',
-          avatarColor: '#0F7B6C',
-          avatarData: 'p3'
-        }
-      ];
-
-      const defaultGroups = [
-        {
-          id: 'grp_lobby',
-          name: 'Global Teams Lobby',
-          icon: '🌍',
-          memberIds: ['u_alex', 'u_maya', 'u_marcus']
-        }
-      ];
-
-      const now = Date.now();
-      const defaultMessages = {
-        'grp_lobby': [
-          {
-            id: 'm_dev_welcome',
-            senderId: 'u_alex',
-            type: 'text',
-            content: '👋 Welcome to Microsoft Teams Collaborative Chat — Developed by Andrew Rodriguez!\n\n✨ Available Features:\n• Real-time cross-device cloud chat & password-protected accounts\n• Live presence toggle (Online, Busy, Away, Offline) on your profile picture\n• Emoji picker & message reactions, photos, files & voice notes\n• Background YouTube Music player & shareable song cards\n• Custom chat wallpapers with opacity slider & 8 Fluent color palettes\n• Read/Seen receipts, message replies, editing & user blocking',
-            timestamp: now - 1000 * 60 * 12,
-            reactions: { '🚀': ['u_maya', 'u_marcus'], '❤️': ['u_maya'] },
-            readBy: ['u_alex', 'u_maya', 'u_marcus']
-          },
-          {
-            id: 'm_welcome_1',
-            senderId: 'u_maya',
-            type: 'text',
-            content: 'Glad to be here! Feel free to invite friends with the Share Link button or test out voice notes and background music.',
-            timestamp: now - 1000 * 60 * 5,
-            reactions: { '👍': ['u_alex'] },
-            readBy: ['u_alex', 'u_maya']
-          }
-        ]
-      };
-
       return {
         currentUserId: localStorage.getItem('ms_teams_logged_in_user_id') || null,
-        users: defaultUsers,
-        groups: defaultGroups,
-        activeConversationId: 'grp_lobby',
-        messages: defaultMessages,
+        users: [],
+        savedDeviceUserIds: [],
+        knownContactIds: [],
+        privateConvIds: [],
+        pinnedConvIds: [],
+        archivedConvIds: [],
+        contactSounds: {},
+        playlists: [
+          {
+            id: 'pl_focus',
+            name: 'Deep Focus Essentials',
+            tracks: [YOUTUBE_CATALOG[0], YOUTUBE_CATALOG[3]]
+          }
+        ],
+        groups: [],
+        activeConversationId: null,
+        messages: {},
         blockedUserIds: [],
         settings: {
           theme: 'light',
@@ -1220,7 +1511,8 @@
           chatBg: 'default',
           customChatBgImage: '',
           chatBgOpacity: 35,
-          soundEnabled: true
+          soundEnabled: true,
+          defaultSoundId: 'teams_classic'
         }
       };
     }
@@ -1236,6 +1528,14 @@
           ...parsed,
           settings: { ...def.settings, ...(parsed.settings || {}) }
         };
+        if (!Array.isArray(merged.savedDeviceUserIds)) merged.savedDeviceUserIds = [];
+        if (!Array.isArray(merged.knownContactIds)) merged.knownContactIds = [];
+        if (!Array.isArray(merged.privateConvIds)) merged.privateConvIds = [];
+        if (!Array.isArray(merged.pinnedConvIds)) merged.pinnedConvIds = [];
+        if (!Array.isArray(merged.archivedConvIds)) merged.archivedConvIds = [];
+        if (!merged.contactSounds || typeof merged.contactSounds !== 'object') merged.contactSounds = {};
+        if (!Array.isArray(merged.playlists)) merged.playlists = def.playlists;
+
         const savedSessionUser = localStorage.getItem('ms_teams_logged_in_user_id');
         if (savedSessionUser && merged.users.some(u => u.id === savedSessionUser)) {
           merged.currentUserId = savedSessionUser;
@@ -1250,6 +1550,9 @@
       try {
         if (state.currentUserId) {
           localStorage.setItem('ms_teams_logged_in_user_id', state.currentUserId);
+          if (!state.savedDeviceUserIds.includes(state.currentUserId)) {
+            state.savedDeviceUserIds.push(state.currentUserId);
+          }
         } else {
           localStorage.removeItem('ms_teams_logged_in_user_id');
         }
@@ -1260,7 +1563,7 @@
     }
 
     // =========================================================================
-    // FIREBASE REAL-TIME CLOUD SYNC
+    // FIREBASE REAL-TIME CLOUD SYNC & STRICT NOTIFICATION ISOLATION
     // =========================================================================
     function resolveFirebaseConfig() {
       try {
@@ -1346,15 +1649,34 @@
       }
     }
 
+    /**
+     * CRITICAL SECURITY & NOTIFICATION ISOLATION CHECK:
+     * Returns true ONLY if the currently logged-in user is an explicit participant
+     * of the direct conversation (`dm_userA__userB`) or a member of the group (`grp_...`).
+     */
+    function isCurrentUserMemberOfConversation(convId) {
+      const meId = state.currentUserId;
+      if (!meId || !convId) return false;
+
+      if (convId.startsWith('dm_')) {
+        const parts = convId.slice(3).split('__');
+        return parts.includes(meId);
+      }
+
+      if (convId.startsWith('grp_')) {
+        const grp = state.groups.find(g => g.id === convId);
+        return Boolean(grp && Array.isArray(grp.memberIds) && grp.memberIds.includes(meId));
+      }
+
+      return false;
+    }
+
     function attachCloudListeners() {
       if (!db || !isCloudConnected) return;
 
+      // 1. Users Directory Sync
       const usersCol = collection(db, 'artifacts', cloudAppId, 'public', 'data', 'teams_users');
       onSnapshot(usersCol, (snap) => {
-        if (snap.empty) {
-          state.users.forEach(u => pushUserToCloud(u));
-          return;
-        }
         const map = new Map(state.users.map(u => [u.id, u]));
         snap.docChanges().forEach(change => {
           const data = change.doc.data();
@@ -1366,41 +1688,42 @@
         });
         state.users = Array.from(map.values());
         saveState();
-        renderAuthDirectoryChips();
         refreshAllUI();
       });
 
+      // 2. Groups Sync (Strict Membership Visibility)
       const groupsCol = collection(db, 'artifacts', cloudAppId, 'public', 'data', 'teams_groups');
       onSnapshot(groupsCol, (snap) => {
-        if (snap.empty) {
-          state.groups.forEach(g => pushGroupToCloud(g));
-          return;
-        }
         const map = new Map(state.groups.map(g => [g.id, g]));
         snap.docChanges().forEach(change => {
           const data = change.doc.data();
           if (change.type === 'removed') {
             map.delete(change.doc.id);
+            if (state.activeConversationId === change.doc.id) {
+              state.activeConversationId = null;
+            }
           } else if (data && data.id) {
             map.set(data.id, data);
           }
         });
         state.groups = Array.from(map.values());
+        // If active conversation is a group the user was removed from or deleted, deselect it
+        if (state.activeConversationId && state.activeConversationId.startsWith('grp_')) {
+          if (!isCurrentUserMemberOfConversation(state.activeConversationId)) {
+            state.activeConversationId = null;
+          }
+        }
         saveState();
         refreshAllUI();
       });
 
+      // 3. Messages Sync with Strict Membership Isolation for Sounds & Alerts
       const msgsCol = collection(db, 'artifacts', cloudAppId, 'public', 'data', 'teams_messages');
       let isInitialMessagesBatch = true;
       onSnapshot(msgsCol, (snap) => {
-        if (snap.empty) {
-          Object.entries(state.messages).forEach(([convId, list]) => {
-            list.forEach(m => pushMessageToCloud(convId, m));
-          });
-          isInitialMessagesBatch = false;
-          return;
-        }
-        let shouldChime = false;
+        let chimeSoundId = null;
+        let incomingSenderId = null;
+
         snap.docChanges().forEach(change => {
           const m = change.doc.data();
           if (!m || !m.convId || !m.id) return;
@@ -1421,17 +1744,76 @@
           if (existingIdx === -1) {
             state.messages[m.convId].push(cleanMsg);
             state.messages[m.convId].sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
-            if (!isInitialMessagesBatch && m.senderId !== state.currentUserId) {
-              shouldChime = true;
+
+            // ONLY trigger sound & auto-add contact if the currently logged-in user is explicitly a member!
+            const belongsToMe = isCurrentUserMemberOfConversation(convId);
+            if (belongsToMe && m.senderId && m.senderId !== state.currentUserId) {
+              if (convId.startsWith('dm_')) {
+                const partnerId = getPartnerIdFromDirectConv(convId);
+                if (partnerId && !state.knownContactIds.includes(partnerId)) {
+                  state.knownContactIds.push(partnerId);
+                }
+              }
+              if (!isInitialMessagesBatch) {
+                incomingSenderId = m.senderId;
+                chimeSoundId = getSoundIdForSender(m.senderId);
+              }
             }
           } else {
             state.messages[m.convId][existingIdx] = cleanMsg;
           }
         });
+
         isInitialMessagesBatch = false;
         saveState();
-        if (shouldChime) playIncomingNotificationSound(false);
+        if (chimeSoundId && incomingSenderId) {
+          playIncomingNotificationSound(false, chimeSoundId);
+        }
         refreshAllUI();
+      });
+
+      // 4. Real-Time Typing Indicators Sync
+      const typingCol = collection(db, 'artifacts', cloudAppId, 'public', 'data', 'teams_typing');
+      onSnapshot(typingCol, (snap) => {
+        snap.docChanges().forEach(change => {
+          const data = change.doc.data();
+          if (!data || !data.convId || !data.userId) return;
+          if (!typingStates[data.convId]) typingStates[data.convId] = {};
+          if (change.type === 'removed' || !data.isTyping) {
+            delete typingStates[data.convId][data.userId];
+          } else {
+            typingStates[data.convId][data.userId] = data;
+          }
+        });
+        renderTypingIndicator();
+      });
+
+      // 5. Synchronized Listen Party (Up to 4 Users per Conversation)
+      const partyCol = collection(db, 'artifacts', cloudAppId, 'public', 'data', 'teams_listen_parties');
+      onSnapshot(partyCol, (snap) => {
+        snap.docChanges().forEach(change => {
+          const party = change.doc.data();
+          if (!party || !party.convId) return;
+          if (change.type === 'removed') {
+            delete listenParties[party.convId];
+          } else {
+            listenParties[party.convId] = party;
+            // If current user is a member of this Listen Party, sync playback automatically!
+            if (state.currentUserId && Array.isArray(party.memberIds) && party.memberIds.includes(state.currentUserId)) {
+              if (party.videoId && (musicState.videoId !== party.videoId || musicState.isPlaying !== party.isPlaying)) {
+                if (party.isPlaying) {
+                  playYouTubeTrack(party.videoId, party.title, party.artist, true);
+                } else if (musicState.isPlaying) {
+                  toggleMusicPlayPause(true);
+                }
+              }
+            }
+          }
+        });
+        renderActiveChatListenPartyBanner();
+        if (!document.getElementById('musicModal').classList.contains('hidden')) {
+          renderListenPartyPane();
+        }
       });
     }
 
@@ -1456,6 +1838,13 @@
       } catch (e) {}
     }
 
+    async function removeGroupFromCloud(groupId) {
+      if (!db || !isCloudConnected) return;
+      try {
+        await deleteDoc(doc(db, 'artifacts', cloudAppId, 'public', 'data', 'teams_groups', groupId));
+      } catch (e) {}
+    }
+
     async function pushMessageToCloud(convId, msgObj) {
       if (!db || !isCloudConnected) return;
       try {
@@ -1472,8 +1861,37 @@
       } catch (e) {}
     }
 
+    async function pushTypingStatusToCloud(convId, isTyping) {
+      const me = getCurrentUser();
+      if (!db || !isCloudConnected || !me || !convId) return;
+      const docId = `${convId}__${me.id}`;
+      try {
+        await setDoc(doc(db, 'artifacts', cloudAppId, 'public', 'data', 'teams_typing', docId), {
+          convId,
+          userId: me.id,
+          userName: me.name,
+          isTyping,
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch (e) {}
+    }
+
+    async function pushListenPartyToCloud(partyObj) {
+      if (!db || !isCloudConnected || !partyObj || !partyObj.convId) return;
+      try {
+        await setDoc(doc(db, 'artifacts', cloudAppId, 'public', 'data', 'teams_listen_parties', partyObj.convId), partyObj, { merge: true });
+      } catch (e) {}
+    }
+
+    async function removeListenPartyFromCloud(convId) {
+      if (!db || !isCloudConnected || !convId) return;
+      try {
+        await deleteDoc(doc(db, 'artifacts', cloudAppId, 'public', 'data', 'teams_listen_parties', convId));
+      } catch (e) {}
+    }
+
     // =========================================================================
-    // HELPERS & PRESENCE
+    // HELPERS, PRESENCE & CUSTOM PER-USER NOTIFICATION SOUNDS
     // =========================================================================
     function getCurrentUser() {
       return state.users.find(u => u.id === state.currentUserId) || null;
@@ -1483,6 +1901,13 @@
       return state.users.find(u => u.id === id) || {
         id, name: 'Unknown User', username: 'unknown', role: 'Member', presence: 'offline', avatarType: 'initials', avatarColor: '#6B7280'
       };
+    }
+
+    function getSoundIdForSender(senderId) {
+      if (senderId && state.contactSounds && state.contactSounds[senderId]) {
+        return state.contactSounds[senderId];
+      }
+      return state.settings.defaultSoundId || 'teams_classic';
     }
 
     function getPresenceMeta(presence) {
@@ -1504,6 +1929,7 @@
       if (!menu) return;
       const isHidden = menu.classList.contains('hidden');
       closeEmojiPicker();
+      closeGifPicker();
       if (isHidden) {
         const me = getCurrentUser();
         if (me) {
@@ -1566,6 +1992,14 @@
       return `<div style="background:${bg}" class="w-full h-full flex items-center justify-center text-white font-bold ${textSizeClass}">${getInitials(user.name)}</div>`;
     }
 
+    function renderGroupAvatarHTML(grp, textSizeClass = 'text-base') {
+      if (!grp) return '';
+      if (grp.customAvatarUrl) {
+        return `<img src="${grp.customAvatarUrl}" alt="${escapeHtml(grp.name)}" class="w-full h-full object-cover" />`;
+      }
+      return `<div class="w-full h-full bg-accent-soft text-accent flex items-center justify-center ${textSizeClass} font-bold">${grp.icon || '👥'}</div>`;
+    }
+
     function escapeHtml(str) {
       return String(str || '')
         .replace(/&/g, '&amp;')
@@ -1588,45 +2022,110 @@
       window._toastTimer = setTimeout(() => banner.classList.add('hidden'), 2800);
     }
 
-    function playIncomingNotificationSound(forcePlay = false) {
+    // Multi-Sound Web Audio Chime Synthesizer
+    window.playIncomingNotificationSound = function(forcePlay = false, soundId = null) {
       if (!forcePlay && state.settings.soundEnabled === false) return;
+      const chosenSound = soundId || state.settings.defaultSoundId || 'teams_classic';
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
         const ctx = new AudioCtx();
         const now = ctx.currentTime;
 
-        const osc1 = ctx.createOscillator();
-        const gain1 = ctx.createGain();
-        osc1.type = 'sine';
-        osc1.frequency.setValueAtTime(587.33, now);
-        gain1.gain.setValueAtTime(0.001, now);
-        gain1.gain.exponentialRampToValueAtTime(0.14, now + 0.02);
-        gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-        osc1.connect(gain1);
-        gain1.connect(ctx.destination);
-        osc1.start(now);
-        osc1.stop(now + 0.19);
+        const playTone = (freq, startOffset, duration, type = 'sine', peak = 0.15) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now + startOffset);
+          gain.gain.setValueAtTime(0.001, now + startOffset);
+          gain.gain.exponentialRampToValueAtTime(peak, now + startOffset + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + startOffset + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + startOffset);
+          osc.stop(now + startOffset + duration + 0.01);
+        };
 
-        const osc2 = ctx.createOscillator();
-        const gain2 = ctx.createGain();
-        osc2.type = 'sine';
-        osc2.frequency.setValueAtTime(880, now + 0.12);
-        gain2.gain.setValueAtTime(0.001, now + 0.12);
-        gain2.gain.exponentialRampToValueAtTime(0.16, now + 0.14);
-        gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
-        osc2.connect(gain2);
-        gain2.connect(ctx.destination);
-        osc2.start(now + 0.12);
-        osc2.stop(now + 0.39);
+        if (chosenSound === 'crystal_drop') {
+          playTone(1046.5, 0, 0.25, 'sine', 0.16);
+          playTone(1318.5, 0.09, 0.32, 'sine', 0.14);
+        } else if (chosenSound === 'soft_marimba') {
+          playTone(523.25, 0, 0.16, 'triangle', 0.18);
+          playTone(659.25, 0.1, 0.16, 'triangle', 0.18);
+          playTone(783.99, 0.2, 0.28, 'triangle', 0.18);
+        } else if (chosenSound === 'cosmic_pulse') {
+          playTone(440, 0, 0.14, 'sawtooth', 0.08);
+          playTone(880, 0.1, 0.26, 'sine', 0.15);
+        } else if (chosenSound === 'gentle_breeze') {
+          playTone(392.0, 0, 0.22, 'sine', 0.14);
+          playTone(493.88, 0.14, 0.22, 'sine', 0.14);
+          playTone(587.33, 0.28, 0.34, 'sine', 0.14);
+        } else if (chosenSound === 'retro_arcade') {
+          playTone(987.77, 0, 0.09, 'square', 0.09);
+          playTone(1318.51, 0.08, 0.24, 'square', 0.09);
+        } else {
+          // teams_classic
+          playTone(587.33, 0, 0.18, 'sine', 0.14);
+          playTone(880.0, 0.12, 0.28, 'sine', 0.16);
+        }
       } catch (e) {}
-    }
+    };
 
     window.toggleNotificationSound = function() {
       state.settings.soundEnabled = state.settings.soundEnabled === false ? true : false;
       saveState();
       renderSettingsView();
       if (state.settings.soundEnabled) playIncomingNotificationSound(true);
+    };
+
+    window.setDefaultNotificationSound = function(soundId) {
+      state.settings.defaultSoundId = soundId;
+      saveState();
+      renderSettingsView();
+      playIncomingNotificationSound(true, soundId);
+    };
+
+    window.openContactSoundModal = function() {
+      const convId = state.activeConversationId;
+      if (!convId || !convId.startsWith('dm_')) return;
+      const partnerId = getPartnerIdFromDirectConv(convId);
+      const partner = getUserById(partnerId);
+      document.getElementById('contactSoundTargetName').textContent = partner.name;
+
+      const currentAssigned = state.contactSounds[partnerId] || 'default';
+      const options = [
+        { id: 'default', name: 'Use App Default', desc: 'Follows your Settings default chime' },
+        ...NOTIFICATION_SOUNDS
+      ];
+
+      document.getElementById('contactSoundOptionsList').innerHTML = options.map(opt => {
+        const active = currentAssigned === opt.id;
+        return `
+          <div class="p-2.5 rounded-xl border ${active ? 'border-accent bg-accent-soft' : 'border-gray-200 dark:border-[#353535]'} flex items-center justify-between gap-2">
+            <button type="button" onclick="assignContactNotificationSound('${partnerId}', '${opt.id}')" class="flex-1 text-left min-w-0">
+              <div class="text-xs font-bold ${active ? 'text-accent' : ''}">${escapeHtml(opt.name)}</div>
+              <div class="text-[11px] text-gray-500 truncate">${escapeHtml(opt.desc)}</div>
+            </button>
+            <button type="button" onclick="playIncomingNotificationSound(true, '${opt.id === 'default' ? (state.settings.defaultSoundId || 'teams_classic') : opt.id}')" class="p-2 rounded-lg bg-gray-100 dark:bg-[#303030] text-accent text-xs shrink-0" title="Preview Sound">
+              <i class="fa-solid fa-play"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('contactSoundModal').classList.remove('hidden');
+    };
+
+    window.assignContactNotificationSound = function(partnerId, soundId) {
+      if (soundId === 'default') {
+        delete state.contactSounds[partnerId];
+      } else {
+        state.contactSounds[partnerId] = soundId;
+      }
+      saveState();
+      playIncomingNotificationSound(true, soundId === 'default' ? state.settings.defaultSoundId : soundId);
+      openContactSoundModal();
+      showToast('Contact notification sound updated');
     };
 
     function compressImageToDataUrl(file, maxDim = 960, quality = 0.78) {
@@ -1682,7 +2181,7 @@
     }
 
     // =========================================================================
-    // AUTH GATEWAY (Sign In / Create Account / Invite Link Detection)
+    // AUTH GATEWAY (Privacy-First: No Public User Chips Exposed)
     // =========================================================================
     function checkUrlInviteAndAuth() {
       const params = new URLSearchParams(window.location.search);
@@ -1696,7 +2195,6 @@
         }
       }
 
-      renderAuthDirectoryChips();
       initRegAvatarBuilder();
 
       const me = getCurrentUser();
@@ -1705,7 +2203,11 @@
         if (inviteBy) {
           const inviter = state.users.find(u => u.username.toLowerCase() === inviteBy.toLowerCase());
           if (inviter && inviter.id !== me.id) {
+            if (!state.knownContactIds.includes(inviter.id)) {
+              state.knownContactIds.push(inviter.id);
+            }
             state.activeConversationId = getDirectConvId(me.id, inviter.id);
+            saveState();
           }
         }
       } else {
@@ -1713,29 +2215,6 @@
         if (inviteBy) switchAuthTab('register');
       }
     }
-
-    function renderAuthDirectoryChips() {
-      const container = document.getElementById('quickAccountChips');
-      const countLbl = document.getElementById('directoryCountLabel');
-      if (!container) return;
-      if (countLbl) countLbl.textContent = `${state.users.length} users`;
-      container.innerHTML = state.users.map(u => `
-        <button type="button" data-username="${escapeHtml(u.username)}" onclick="quickFillLogin(this.dataset.username)" class="px-2.5 py-1 rounded-full bg-gray-100 dark:bg-[#2F2F2F] hover:bg-accent hover:text-white text-[11px] font-medium flex items-center gap-1.5 transition">
-          <span>@${escapeHtml(u.username)}</span>
-        </button>
-      `).join('');
-    }
-
-    window.quickFillLogin = function(username) {
-      document.getElementById('loginUsernameInput').value = username;
-      const found = state.users.find(u => u.username === username);
-      if (found && found.password === '123') {
-        document.getElementById('loginPasswordInput').value = '123';
-      } else {
-        document.getElementById('loginPasswordInput').value = '';
-        document.getElementById('loginPasswordInput').focus();
-      }
-    };
 
     window.switchAuthTab = function(tab) {
       const signInForm = document.getElementById('authSignInForm');
@@ -1833,7 +2312,11 @@
       if (inviteBy) {
         const inviter = state.users.find(u => u.username.toLowerCase() === inviteBy.toLowerCase());
         if (inviter && inviter.id !== found.id) {
+          if (!state.knownContactIds.includes(inviter.id)) {
+            state.knownContactIds.push(inviter.id);
+          }
           state.activeConversationId = getDirectConvId(found.id, inviter.id);
+          saveState();
         }
       }
 
@@ -1877,17 +2360,14 @@
       state.users.push(newUser);
       state.currentUserId = newUser.id;
 
-      const lobby = state.groups.find(g => g.id === 'grp_lobby');
-      if (lobby && !lobby.memberIds.includes(newUser.id)) {
-        lobby.memberIds.push(newUser.id);
-        pushGroupToCloud(lobby);
-      }
-
       const params = new URLSearchParams(window.location.search);
       const inviteBy = params.get('inviteBy');
       if (inviteBy) {
         const inviter = state.users.find(u => u.username.toLowerCase() === inviteBy.toLowerCase());
         if (inviter && inviter.id !== newUser.id) {
+          if (!state.knownContactIds.includes(inviter.id)) {
+            state.knownContactIds.push(inviter.id);
+          }
           state.activeConversationId = getDirectConvId(newUser.id, inviter.id);
         }
       }
@@ -1896,7 +2376,7 @@
       pushUserToCloud(newUser);
       document.getElementById('authGatewayOverlay').classList.add('hidden');
       refreshAllUI();
-      showToast(`Welcome ${newUser.name}! Your account is live across devices.`);
+      showToast(`Welcome ${newUser.name}! Search an exact @username to start chatting.`);
     };
 
     window.signOutToAuthScreen = function() {
@@ -1907,9 +2387,106 @@
       }
       state.currentUserId = null;
       saveState();
-      renderAuthDirectoryChips();
       document.getElementById('authGatewayOverlay').classList.remove('hidden');
       switchAuthTab('signin');
+    };
+
+    // =========================================================================
+    // EXACT-MATCH USER DISCOVERY & DEDICATED PRIVATE CHATS
+    // =========================================================================
+    function findUsersByExactQuery(rawQuery) {
+      const q = (rawQuery || '').trim().replace(/^@/, '').toLowerCase();
+      if (!q) return [];
+      return state.users.filter(u =>
+        u.id !== state.currentUserId &&
+        (u.username.toLowerCase() === q || (u.name || '').trim().toLowerCase() === q)
+      );
+    }
+
+    window.addContactAndOpenChat = function(targetUserId, isPrivate = false) {
+      const me = getCurrentUser();
+      if (!me || targetUserId === me.id) return;
+      if (!state.knownContactIds.includes(targetUserId)) {
+        state.knownContactIds.push(targetUserId);
+      }
+      const convId = getDirectConvId(me.id, targetUserId);
+      if (isPrivate && !state.privateConvIds.includes(convId)) {
+        state.privateConvIds.push(convId);
+      }
+      state.archivedConvIds = state.archivedConvIds.filter(id => id !== convId);
+      saveState();
+      openConversation(convId);
+      showToast(isPrivate ? 'Started dedicated private chat' : 'Added to contacts & opened chat');
+    };
+
+    window.openNewPrivateChatModal = function() {
+      document.getElementById('privateChatSearchInput').value = '';
+      document.getElementById('privateChatSearchResult').innerHTML = '';
+      document.getElementById('privateChatModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('privateChatSearchInput').focus(), 50);
+    };
+
+    window.handleExactPrivateChatSearch = function(e) {
+      e.preventDefault();
+      const raw = document.getElementById('privateChatSearchInput').value;
+      const matches = findUsersByExactQuery(raw);
+      const container = document.getElementById('privateChatSearchResult');
+
+      if (matches.length === 0) {
+        container.innerHTML = `<div class="p-3 rounded-xl bg-gray-50 dark:bg-[#1B1B1B] text-xs text-gray-500 text-center">No user found matching exact username or nickname "<b>${escapeHtml(raw)}</b>".</div>`;
+        return;
+      }
+
+      container.innerHTML = matches.map(u => `
+        <div class="p-3 rounded-xl border border-accent bg-accent-soft flex items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-10 h-10 rounded-full overflow-hidden shrink-0">${renderAvatarHTML(u, 'text-xs')}</div>
+            <div class="min-w-0">
+              <div class="text-xs font-bold truncate">${escapeHtml(u.name)}</div>
+              <div class="text-[11px] text-gray-500 truncate">@${escapeHtml(u.username)}</div>
+            </div>
+          </div>
+          <button type="button" onclick="closeModal('privateChatModal'); addContactAndOpenChat('${u.id}', true);" class="px-3 py-1.5 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-semibold shrink-0">
+            <i class="fa-solid fa-lock mr-1"></i> Start Private Chat
+          </button>
+        </div>
+      `).join('');
+    };
+
+    // =========================================================================
+    // PIN & ARCHIVE CONVERSATIONS
+    // =========================================================================
+    window.togglePinCurrentChat = function() {
+      const convId = state.activeConversationId;
+      if (!convId) return;
+      const idx = state.pinnedConvIds.indexOf(convId);
+      if (idx === -1) {
+        state.pinnedConvIds.push(convId);
+        showToast('Conversation pinned to top');
+      } else {
+        state.pinnedConvIds.splice(idx, 1);
+        showToast('Conversation unpinned');
+      }
+      saveState();
+      renderSidebarList();
+      renderActiveChat();
+    };
+
+    window.toggleArchiveCurrentChat = function() {
+      const convId = state.activeConversationId;
+      if (!convId) return;
+      const idx = state.archivedConvIds.indexOf(convId);
+      if (idx === -1) {
+        state.archivedConvIds.push(convId);
+        state.pinnedConvIds = state.pinnedConvIds.filter(id => id !== convId);
+        showToast('Conversation archived');
+      } else {
+        state.archivedConvIds.splice(idx, 1);
+        showToast('Conversation restored from archive');
+      }
+      saveState();
+      renderSidebarList();
+      renderActiveChat();
     };
 
     // =========================================================================
@@ -1959,16 +2536,69 @@
     };
 
     // =========================================================================
-    // YOUTUBE MUSIC BACKGROUND PLAYER & LIVE SEARCH
+    // UPGRADED AUDIO PLAYER, VOLUME, PLAYLISTS & 4-USER LISTEN PARTY
     // =========================================================================
-    window.toggleMusicModal = function() {
+    window.toggleMusicModal = function(tab = null) {
       const modal = document.getElementById('musicModal');
-      if (modal.classList.contains('hidden')) {
+      if (modal.classList.contains('hidden') || tab) {
+        switchMusicModalTab(tab || activeMusicModalTab || 'discover');
         renderMusicResults(YOUTUBE_CATALOG);
+        renderPlaylistsAndQueuePane();
+        renderListenPartyPane();
         modal.classList.remove('hidden');
       } else {
         modal.classList.add('hidden');
       }
+    };
+
+    window.switchMusicModalTab = function(tab) {
+      activeMusicModalTab = tab;
+      ['discover', 'playlists', 'party'].forEach(t => {
+        const btn = document.getElementById('musicTab' + t.charAt(0).toUpperCase() + t.slice(1));
+        const pane = document.getElementById('musicPane' + t.charAt(0).toUpperCase() + t.slice(1));
+        if (btn) {
+          btn.className = t === tab
+            ? 'py-2.5 text-xs font-bold border-b-2 border-rose-600 text-rose-600 bg-white dark:bg-[#242424]'
+            : 'py-2.5 text-xs font-bold border-b-2 border-transparent text-gray-500';
+        }
+        if (pane) pane.classList.toggle('hidden', t !== tab);
+      });
+      if (tab === 'playlists') renderPlaylistsAndQueuePane();
+      if (tab === 'party') renderListenPartyPane();
+    };
+
+    function sendYouTubePlayerCommand(func, args = []) {
+      const iframe = document.getElementById('ytBackgroundIframe');
+      if (!iframe || !iframe.contentWindow) return;
+      iframe.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args }), '*');
+    }
+
+    window.setMusicVolume = function(val) {
+      const num = Math.min(100, Math.max(0, Number(val)));
+      musicState.volume = num;
+      musicState.isMuted = num === 0;
+      const slider = document.getElementById('musicVolumeSlider');
+      const lbl = document.getElementById('musicVolumeLabel');
+      if (slider) slider.value = num;
+      if (lbl) lbl.textContent = `${num}%`;
+      sendYouTubePlayerCommand('setVolume', [num]);
+      if (num > 0) sendYouTubePlayerCommand('unMute', []);
+      updateMusicPlayerUI();
+    };
+
+    window.adjustMusicVolume = function(delta) {
+      setMusicVolume((musicState.volume || 80) + delta);
+    };
+
+    window.toggleMusicMute = function() {
+      musicState.isMuted = !musicState.isMuted;
+      if (musicState.isMuted) {
+        sendYouTubePlayerCommand('mute', []);
+      } else {
+        sendYouTubePlayerCommand('unMute', []);
+        sendYouTubePlayerCommand('setVolume', [musicState.volume || 80]);
+      }
+      updateMusicPlayerUI();
     };
 
     function extractYouTubeVideoId(urlOrId) {
@@ -2080,12 +2710,15 @@
               <img src="https://i.ytimg.com/vi/${escapeHtml(t.id)}/default.jpg" alt="" class="w-11 h-9 rounded-lg object-cover bg-black shrink-0" />
               <div class="min-w-0">
                 <div class="text-xs font-bold truncate">${escapeHtml(t.title)}</div>
-                <div class="text-[11px] text-gray-500 truncate">${escapeHtml(t.artist)} • ${escapeHtml(t.duration)}</div>
+                <div class="text-[11px] text-gray-500 truncate">${escapeHtml(t.artist)} • ${escapeHtml(t.duration || 'SONG')}</div>
               </div>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
+            <div class="flex items-center gap-1 shrink-0">
               <button type="button" data-vid="${escapeHtml(t.id)}" data-title="${escapeHtml(t.title)}" data-artist="${escapeHtml(t.artist)}" onclick="playYouTubeTrack(this.dataset.vid, this.dataset.title, this.dataset.artist)" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold flex items-center gap-1 transition">
-                <i class="fa-solid ${isCurrent ? 'fa-volume-high' : 'fa-play'}"></i> ${isCurrent ? 'Playing' : 'Play'}
+                <i class="fa-solid ${isCurrent ? 'fa-volume-high' : 'fa-play'}"></i>
+              </button>
+              <button type="button" data-vid="${escapeHtml(t.id)}" data-title="${escapeHtml(t.title)}" data-artist="${escapeHtml(t.artist)}" onclick="addTrackToQueueAndPlaylist(this.dataset.vid, this.dataset.title, this.dataset.artist)" title="Add to Queue & Active Playlist" class="p-1.5 rounded-lg border border-gray-300 dark:border-[#3D3D3D] hover:border-rose-500 text-xs transition">
+                <i class="fa-solid fa-plus"></i>
               </button>
               <button type="button" data-vid="${escapeHtml(t.id)}" data-title="${escapeHtml(t.title)}" data-artist="${escapeHtml(t.artist)}" onclick="shareMusicTrackToChat(this.dataset.vid, this.dataset.title, this.dataset.artist)" title="Share Song in Chat" class="p-1.5 rounded-lg border border-gray-300 dark:border-[#3D3D3D] hover:border-accent text-xs transition">
                 <i class="fa-solid fa-share"></i>
@@ -2098,8 +2731,12 @@
       list.innerHTML = html;
     }
 
-    window.playYouTubeTrack = function(videoId, title, artist = 'YouTube Music') {
-      musicState = { videoId, title, artist, isPlaying: true };
+    window.playYouTubeTrack = function(videoId, title, artist = 'YouTube Music', fromPartySync = false) {
+      musicState.videoId = videoId;
+      musicState.title = title;
+      musicState.artist = artist;
+      musicState.isPlaying = true;
+
       const host = document.getElementById('ytHiddenPlayerHost');
       host.innerHTML = `
         <iframe
@@ -2111,43 +2748,282 @@
           title="YouTube Background Audio"
         ></iframe>
       `;
+
+      setTimeout(() => {
+        sendYouTubePlayerCommand('setVolume', [musicState.volume || 80]);
+        if (musicState.isMuted) sendYouTubePlayerCommand('mute', []);
+      }, 900);
+
       updateMusicPlayerUI();
       renderMusicResults(YOUTUBE_CATALOG);
-      showToast(`Playing: ${title}`);
+      if (!fromPartySync) {
+        syncMyPlaybackToParty(true);
+        showToast(`Playing: ${title}`);
+      }
     };
 
-    window.toggleMusicPlayPause = function() {
+    window.toggleMusicPlayPause = function(fromPartySync = false) {
       const iframe = document.getElementById('ytBackgroundIframe');
       if (!iframe || !musicState.videoId) return;
       const cmd = musicState.isPlaying ? 'pauseVideo' : 'playVideo';
-      iframe.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: cmd, args: [] }), '*');
+      sendYouTubePlayerCommand(cmd, []);
       musicState.isPlaying = !musicState.isPlaying;
       updateMusicPlayerUI();
+      if (!fromPartySync) syncMyPlaybackToParty(true);
     };
 
     window.stopBackgroundMusic = function() {
-      musicState = { videoId: null, title: '', artist: '', isPlaying: false };
+      musicState.videoId = null;
+      musicState.title = '';
+      musicState.artist = '';
+      musicState.isPlaying = false;
       document.getElementById('ytHiddenPlayerHost').innerHTML = '';
       updateMusicPlayerUI();
     };
 
     function updateMusicPlayerUI() {
       const pill = document.getElementById('headerMusicPill');
-      const modalCard = document.getElementById('modalNowPlayingCard');
+      const statusLbl = document.getElementById('modalNowPlayingStatus');
+      const muteIcon = document.getElementById('headerMusicMuteIcon');
+      const modalVolIcon = document.getElementById('modalVolumeIcon');
+
+      const volClass = musicState.isMuted || musicState.volume === 0 ? 'fa-volume-xmark' : 'fa-volume-high';
+      if (muteIcon) muteIcon.className = `fa-solid ${volClass} text-[10px]`;
+      if (modalVolIcon) modalVolIcon.className = `fa-solid ${volClass}`;
+
       if (musicState.videoId) {
         pill.classList.remove('hidden');
         pill.classList.add('flex');
         document.getElementById('headerMusicTitle').textContent = musicState.title;
         document.getElementById('headerMusicPlayIcon').className = `fa-solid ${musicState.isPlaying ? 'fa-pause' : 'fa-play'} text-[10px]`;
 
-        modalCard.classList.remove('hidden');
+        if (statusLbl) statusLbl.textContent = musicState.isPlaying ? 'Now Playing in Background' : 'Paused';
         document.getElementById('modalNowPlayingTitle').textContent = musicState.title;
         document.getElementById('modalMusicPlayIcon').className = `fa-solid ${musicState.isPlaying ? 'fa-pause' : 'fa-play'} text-xs`;
       } else {
         pill.classList.add('hidden');
         pill.classList.remove('flex');
-        modalCard.classList.add('hidden');
+        if (statusLbl) statusLbl.textContent = 'Ready to Play';
+        document.getElementById('modalNowPlayingTitle').textContent = 'Select a track or playlist below';
+        document.getElementById('modalMusicPlayIcon').className = 'fa-solid fa-play text-xs';
       }
+    }
+
+    // Playlists & Queue
+    window.handleCreatePlaylist = function(e) {
+      e.preventDefault();
+      const input = document.getElementById('newPlaylistNameInput');
+      const name = input.value.trim();
+      if (!name) return;
+      const pl = { id: 'pl_' + Date.now(), name, tracks: [] };
+      state.playlists.push(pl);
+      musicState.activePlaylistId = pl.id;
+      input.value = '';
+      saveState();
+      renderPlaylistsAndQueuePane();
+      showToast(`Playlist "${name}" created`);
+    };
+
+    window.addTrackToQueueAndPlaylist = function(id, title, artist) {
+      const track = { id, title, artist, duration: 'SONG' };
+      musicState.queue.push(track);
+      const targetPl = state.playlists.find(p => p.id === musicState.activePlaylistId) || state.playlists[0];
+      if (targetPl && !targetPl.tracks.some(t => t.id === id)) {
+        targetPl.tracks.push(track);
+        saveState();
+      }
+      renderPlaylistsAndQueuePane();
+      showToast(`Added "${title}" to queue & playlist`);
+    };
+
+    window.playEntirePlaylist = function(plId) {
+      const pl = state.playlists.find(p => p.id === plId);
+      if (!pl || pl.tracks.length === 0) {
+        showToast('Playlist is empty — add songs from Discover!');
+        return;
+      }
+      musicState.activePlaylistId = plId;
+      musicState.queue = pl.tracks.slice(1);
+      const first = pl.tracks[0];
+      playYouTubeTrack(first.id, first.title, first.artist);
+      renderPlaylistsAndQueuePane();
+    };
+
+    window.playNextInQueue = function() {
+      if (musicState.queue.length === 0) {
+        showToast('Queue is empty');
+        return;
+      }
+      const next = musicState.queue.shift();
+      playYouTubeTrack(next.id, next.title, next.artist);
+      renderPlaylistsAndQueuePane();
+    };
+
+    window.clearMusicQueue = function() {
+      musicState.queue = [];
+      renderPlaylistsAndQueuePane();
+    };
+
+    function renderPlaylistsAndQueuePane() {
+      const plContainer = document.getElementById('userPlaylistsContainer');
+      const qContainer = document.getElementById('musicQueueContainer');
+      if (!plContainer || !qContainer) return;
+
+      plContainer.innerHTML = state.playlists.map(pl => {
+        const isSelected = pl.id === (musicState.activePlaylistId || state.playlists[0]?.id);
+        return `
+          <div class="p-2.5 rounded-xl border ${isSelected ? 'border-rose-500 bg-rose-500/5' : 'border-gray-200 dark:border-[#343434]'} flex items-center justify-between gap-2">
+            <div onclick="musicState.activePlaylistId='${pl.id}'; renderPlaylistsAndQueuePane();" class="cursor-pointer min-w-0 flex-1">
+              <div class="text-xs font-bold truncate">${escapeHtml(pl.name)}</div>
+              <div class="text-[11px] text-gray-500">${pl.tracks.length} tracks</div>
+            </div>
+            <button type="button" onclick="playEntirePlaylist('${pl.id}')" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold shrink-0">
+              <i class="fa-solid fa-play mr-1"></i> Play All
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      if (musicState.queue.length === 0) {
+        qContainer.innerHTML = `<p class="text-[11px] text-gray-500">Queue is empty. Click <b>+</b> on any song in Discover to queue it.</p>`;
+      } else {
+        qContainer.innerHTML = musicState.queue.map((t, idx) => `
+          <div class="p-2 rounded-lg bg-gray-50 dark:bg-[#1D1D1D] flex items-center justify-between gap-2 text-xs">
+            <span class="truncate"><b class="text-rose-600 mr-1">${idx + 1}.</b> ${escapeHtml(t.title)}</span>
+            <button type="button" onclick="musicState.queue.splice(${idx}, 1); renderPlaylistsAndQueuePane();" class="text-gray-400 hover:text-rose-600 px-1"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+        `).join('');
+      }
+    }
+
+    // Listen Party (Up to 4 Users per Conversation)
+    window.toggleJoinActiveChatParty = function() {
+      const me = getCurrentUser();
+      const convId = state.activeConversationId;
+      if (!me || !convId) {
+        showToast('Open a chat or group first to start a Listen Party');
+        return;
+      }
+
+      let party = listenParties[convId];
+      if (!party) {
+        party = {
+          convId,
+          hostId: me.id,
+          memberIds: [me.id],
+          videoId: musicState.videoId || YOUTUBE_CATALOG[0].id,
+          title: musicState.title || YOUTUBE_CATALOG[0].title,
+          artist: musicState.artist || YOUTUBE_CATALOG[0].artist,
+          isPlaying: true,
+          updatedAt: Date.now()
+        };
+        listenParties[convId] = party;
+        pushListenPartyToCloud(party);
+        playYouTubeTrack(party.videoId, party.title, party.artist, true);
+        showToast('Started Listen Party (up to 4 users)!');
+      } else if (party.memberIds.includes(me.id)) {
+        // Leave party
+        party.memberIds = party.memberIds.filter(id => id !== me.id);
+        if (party.memberIds.length === 0) {
+          delete listenParties[convId];
+          removeListenPartyFromCloud(convId);
+        } else {
+          listenParties[convId] = party;
+          pushListenPartyToCloud(party);
+        }
+        showToast('Left Listen Party');
+      } else {
+        // Join party if < 4 users
+        if (party.memberIds.length >= 4) {
+          showToast('This Listen Party is full (max 4 users)');
+          return;
+        }
+        party.memberIds.push(me.id);
+        listenParties[convId] = party;
+        pushListenPartyToCloud(party);
+        if (party.videoId && party.isPlaying) {
+          playYouTubeTrack(party.videoId, party.title, party.artist, true);
+        }
+        showToast('Joined Listen Party!');
+      }
+
+      renderActiveChatListenPartyBanner();
+      renderListenPartyPane();
+    };
+
+    window.syncMyPlaybackToParty = function(silent = false) {
+      const me = getCurrentUser();
+      const convId = state.activeConversationId;
+      if (!me || !convId || !listenParties[convId]) return;
+      const party = listenParties[convId];
+      if (!party.memberIds.includes(me.id)) return;
+      if (!musicState.videoId) return;
+
+      party.videoId = musicState.videoId;
+      party.title = musicState.title;
+      party.artist = musicState.artist;
+      party.isPlaying = musicState.isPlaying;
+      party.updatedAt = Date.now();
+      pushListenPartyToCloud(party);
+      if (!silent) showToast('Synced track with all Listen Party members');
+    };
+
+    function renderActiveChatListenPartyBanner() {
+      const convId = state.activeConversationId;
+      const me = getCurrentUser();
+      const banner = document.getElementById('chatListenPartyBanner');
+      const headerBadge = document.getElementById('headerListenPartyBadge');
+      if (!banner) return;
+
+      const party = convId ? listenParties[convId] : null;
+      const amInParty = Boolean(party && me && party.memberIds.includes(me.id));
+      if (headerBadge) headerBadge.classList.toggle('hidden', !amInParty);
+
+      if (!party || !party.memberIds || party.memberIds.length === 0) {
+        banner.classList.add('hidden');
+        return;
+      }
+
+      banner.classList.remove('hidden');
+      document.getElementById('chatPartyBannerText').textContent = `Listen Party (${party.memberIds.length}/4): ${party.title || 'Listening together'}`;
+      const btn = document.getElementById('chatPartyJoinLeaveBtn');
+      btn.textContent = amInParty ? 'Leave Party' : (party.memberIds.length >= 4 ? 'Full (4/4)' : 'Join Party');
+    }
+
+    function renderListenPartyPane() {
+      const convId = state.activeConversationId;
+      const me = getCurrentUser();
+      const party = convId ? listenParties[convId] : null;
+      const count = party ? party.memberIds.length : 0;
+
+      document.getElementById('partyModalCapacityBadge').textContent = `${count} / 4 Users`;
+      const list = document.getElementById('partyParticipantsList');
+      const btn = document.getElementById('partyStartOrJoinBtn');
+      const syncBtn = document.getElementById('partySyncNowBtn');
+
+      if (!party || count === 0) {
+        list.innerHTML = `<div class="text-xs text-gray-500">No active Listen Party in this chat yet. Start one to listen together!</div>`;
+        btn.textContent = 'Start Listen Party';
+        syncBtn.classList.add('hidden');
+        return;
+      }
+
+      list.innerHTML = party.memberIds.map(uid => {
+        const u = getUserById(uid);
+        return `
+          <div class="flex items-center justify-between p-2 rounded-lg bg-white/80 dark:bg-[#242424] text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-6 h-6 rounded-full overflow-hidden shrink-0">${renderAvatarHTML(u, 'text-[10px]')}</div>
+              <span class="font-semibold truncate">${escapeHtml(u.name)}</span>
+            </div>
+            <span class="text-[10px] font-bold text-rose-600 shrink-0">${uid === party.hostId ? 'Host' : 'Listening'}</span>
+          </div>
+        `;
+      }).join('');
+
+      const amIn = me && party.memberIds.includes(me.id);
+      btn.textContent = amIn ? 'Leave Listen Party' : (count >= 4 ? 'Party Full (4/4)' : 'Join Listen Party');
+      syncBtn.classList.toggle('hidden', !amIn);
     }
 
     window.shareMusicTrackToChat = function(videoId, title, artist) {
@@ -2259,6 +3135,7 @@
     window.switchNav = function(nav) {
       activeNav = nav;
       closeEmojiPicker();
+      closeGifPicker();
 
       document.getElementById('viewHome').classList.toggle('hidden', nav !== 'home');
       document.getElementById('viewSettings').classList.toggle('hidden', nav !== 'settings');
@@ -2278,7 +3155,7 @@
       if (nav === 'home') renderHomeView();
       if (nav === 'settings') renderSettingsView();
       if (nav === 'chat' || nav === 'contacts') {
-        document.getElementById('sidebarHeading').textContent = nav === 'contacts' ? 'People Directory' : 'Chat';
+        document.getElementById('sidebarHeading').textContent = nav === 'contacts' ? 'People & Contacts' : 'Chat';
         document.getElementById('sidebarFilterBar').classList.toggle('hidden', nav === 'contacts');
         if (window.innerWidth < 640 && nav === 'contacts') {
           isMobileThreadOpen = false;
@@ -2337,11 +3214,11 @@
       document.getElementById('homeHeroAvatar').innerHTML = renderAvatarHTML(me, 'text-lg');
       document.getElementById('homeWelcomeTitle').textContent = `Welcome back, ${me.name}!`;
 
-      const convos = getAllConversationsForCurrentUser();
+      const convos = getAllConversationsForCurrentUser(false);
       const convGrid = document.getElementById('homeConversationsGrid');
 
       if (convos.length === 0) {
-        convGrid.innerHTML = `<div class="col-span-full p-6 rounded-xl bg-white dark:bg-[#262626] border border-dashed border-gray-300 dark:border-[#3A3A3A] text-center text-xs text-gray-500">No conversations yet. Click on any user below to start chatting!</div>`;
+        convGrid.innerHTML = `<div class="col-span-full p-6 rounded-xl bg-white dark:bg-[#262626] border border-dashed border-gray-300 dark:border-[#3A3A3A] text-center text-xs text-gray-500">No active conversations yet. Use the search bar above to find someone by exact @username or nickname, or click <b>Private Chat</b>!</div>`;
       } else {
         convGrid.innerHTML = convos.map(c => {
           const lastMsg = c.lastMessage;
@@ -2352,7 +3229,7 @@
               <div class="w-11 h-11 rounded-full overflow-hidden shrink-0">${c.avatarHtml}</div>
               <div class="min-w-0 flex-1">
                 <div class="flex items-center justify-between gap-2">
-                  <h4 class="font-bold text-sm truncate">${escapeHtml(c.title)}</h4>
+                  <h4 class="font-bold text-sm truncate">${c.isPinned ? '<i class="fa-solid fa-thumbtack text-accent text-[10px] mr-1"></i>' : ''}${escapeHtml(c.title)}</h4>
                   <span class="text-[10px] text-gray-400 shrink-0">${timeStr}</span>
                 </div>
                 <p class="text-xs text-gray-500 dark:text-gray-400 truncate mt-0.5">${escapeHtml(preview)}</p>
@@ -2362,60 +3239,85 @@
         }).join('');
       }
 
-      const otherUsers = state.users.filter(u => u.id !== me.id);
-      document.getElementById('homeUserCountBadge').textContent = `${state.users.length} total users`;
-      document.getElementById('homeUsersGrid').innerHTML = otherUsers.map(u => {
-        const isBlocked = state.blockedUserIds.includes(u.id);
-        const pres = getPresenceMeta(u.presence || 'online');
-        return `
-          <div class="p-3.5 rounded-xl bg-white dark:bg-[#262626] border border-gray-200/80 dark:border-[#343434] flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="relative shrink-0">
-                <div class="w-10 h-10 rounded-full overflow-hidden">${renderAvatarHTML(u, 'text-xs')}</div>
-                <span class="w-2.5 h-2.5 rounded-full ${pres.dotClass} border-2 border-white dark:border-[#262626] absolute bottom-0 right-0"></span>
-              </div>
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
-                  <h4 class="font-semibold text-sm truncate">${escapeHtml(u.name)}</h4>
-                  ${isBlocked ? '<span class="text-[10px] px-1.5 py-0.2 bg-rose-100 text-rose-700 rounded">Blocked</span>' : ''}
+      const knownUsers = getKnownContactsForCurrentUser();
+      document.getElementById('homeUserCountBadge').textContent = `${knownUsers.length} contacts`;
+      if (knownUsers.length === 0) {
+        document.getElementById('homeUsersGrid').innerHTML = `<div class="col-span-full p-4 rounded-xl bg-white dark:bg-[#262626] border border-gray-200 dark:border-[#343434] text-xs text-gray-500">Your contacts list is private. Search an exact @username or nickname in the top search bar to add people.</div>`;
+      } else {
+        document.getElementById('homeUsersGrid').innerHTML = knownUsers.map(u => {
+          const isBlocked = state.blockedUserIds.includes(u.id);
+          const pres = getPresenceMeta(u.presence || 'online');
+          return `
+            <div class="p-3.5 rounded-xl bg-white dark:bg-[#262626] border border-gray-200/80 dark:border-[#343434] flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="relative shrink-0">
+                  <div class="w-10 h-10 rounded-full overflow-hidden">${renderAvatarHTML(u, 'text-xs')}</div>
+                  <span class="w-2.5 h-2.5 rounded-full ${pres.dotClass} border-2 border-white dark:border-[#262626] absolute bottom-0 right-0"></span>
                 </div>
-                <p class="text-xs text-gray-500 dark:text-gray-400 truncate">@${escapeHtml(u.username)} • <span class="${pres.textClass} font-medium">${pres.label}</span></p>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <h4 class="font-semibold text-sm truncate">${escapeHtml(u.name)}</h4>
+                    ${isBlocked ? '<span class="text-[10px] px-1.5 py-0.2 bg-rose-100 text-rose-700 rounded">Blocked</span>' : ''}
+                  </div>
+                  <p class="text-xs text-gray-500 dark:text-gray-400 truncate">@${escapeHtml(u.username)} • <span class="${pres.textClass} font-medium">${pres.label}</span></p>
+                </div>
               </div>
+              <button type="button" onclick="startDirectChatWithUser('${u.id}')" class="px-3 py-1.5 rounded-lg bg-accent-soft text-accent hover:bg-accent hover:text-white text-xs font-semibold shrink-0 transition">
+                Chat
+              </button>
             </div>
-            <button type="button" onclick="startDirectChatWithUser('${u.id}')" class="px-3 py-1.5 rounded-lg bg-accent-soft text-accent hover:bg-accent hover:text-white text-xs font-semibold shrink-0 transition">
-              Chat
-            </button>
-          </div>
-        `;
-      }).join('');
+          `;
+        }).join('');
+      }
     }
 
     // =========================================================================
-    // CONVERSATION LIST & SIDEBAR RENDERING
+    // CONVERSATION LIST & PRIVACY-SCOPED SIDEBAR RENDERING
     // =========================================================================
-    function getAllConversationsForCurrentUser() {
+    function getKnownContactsForCurrentUser() {
+      const me = getCurrentUser();
+      if (!me) return [];
+      const contactIds = new Set(state.knownContactIds || []);
+      // Also include anyone we already have a DM thread with
+      Object.keys(state.messages || {}).forEach(convId => {
+        if (convId.startsWith('dm_') && isCurrentUserMemberOfConversation(convId)) {
+          const pid = getPartnerIdFromDirectConv(convId);
+          if (pid && pid !== me.id) contactIds.add(pid);
+        }
+      });
+      return state.users.filter(u => u.id !== me.id && contactIds.has(u.id));
+    }
+
+    function getAllConversationsForCurrentUser(includeArchived = true) {
       const me = getCurrentUser();
       if (!me) return [];
       const items = [];
 
+      // 1. ONLY groups where current user is explicitly a member!
       state.groups.forEach(grp => {
-        if (grp.memberIds.includes(me.id)) {
+        if (Array.isArray(grp.memberIds) && grp.memberIds.includes(me.id)) {
+          const isArchived = state.archivedConvIds.includes(grp.id);
+          if (!includeArchived && isArchived) return;
           const msgs = state.messages[grp.id] || [];
           items.push({
             id: grp.id,
             type: 'group',
             title: grp.name,
             subtitle: `${grp.memberIds.length} members`,
-            avatarHtml: `<div class="w-full h-full bg-accent-soft text-accent flex items-center justify-center text-lg font-bold">${grp.icon || '👥'}</div>`,
+            avatarHtml: renderGroupAvatarHTML(grp, 'text-lg'),
             lastMessage: msgs[msgs.length - 1] || null,
-            unreadCount: getUnreadCountForConversation(grp.id)
+            unreadCount: getUnreadCountForConversation(grp.id),
+            isPinned: state.pinnedConvIds.includes(grp.id),
+            isArchived
           });
         }
       });
 
-      state.users.forEach(u => {
-        if (u.id === me.id) return;
+      // 2. ONLY known/messaged direct contacts (never leaked public directory)
+      getKnownContactsForCurrentUser().forEach(u => {
         const convId = getDirectConvId(me.id, u.id);
+        const isArchived = state.archivedConvIds.includes(convId);
+        if (!includeArchived && isArchived) return;
         const msgs = state.messages[convId] || [];
         const pres = getPresenceMeta(u.presence || 'online');
         items.push({
@@ -2427,11 +3329,16 @@
           presence: u.presence || 'online',
           avatarHtml: renderAvatarHTML(u, 'text-xs'),
           lastMessage: msgs[msgs.length - 1] || null,
-          unreadCount: getUnreadCountForConversation(convId)
+          unreadCount: getUnreadCountForConversation(convId),
+          isPinned: state.pinnedConvIds.includes(convId),
+          isArchived,
+          isPrivate: state.privateConvIds.includes(convId)
         });
       });
 
+      // Sort pinned first, then by latest message timestamp
       items.sort((a, b) => {
+        if (a.isPinned !== b.isPinned) return a.isPinned ? -1 : 1;
         const tA = a.lastMessage ? a.lastMessage.timestamp : 0;
         const tB = b.lastMessage ? b.lastMessage.timestamp : 0;
         return tB - tA;
@@ -2443,7 +3350,8 @@
     function summarizeMessage(msg) {
       if (!msg) return '';
       if (msg.type === 'text') return msg.content;
-      if (msg.type === 'image') return '📷 Sent a photo';
+      if (msg.type === 'gif') return '🎞️ Sent a GIF';
+      if (msg.type === 'image') return msg.viewOnce ? (msg.expired ? '💣 View-once photo expired' : '1️⃣ View-once photo') : '📷 Sent a photo';
       if (msg.type === 'file') return `📎 ${msg.fileName || 'Attachment'}`;
       if (msg.type === 'voice') return `🎤 Voice message (${msg.duration || '0:03'})`;
       if (msg.type === 'music') return `🎵 ${msg.title || 'Shared a song'}`;
@@ -2455,8 +3363,8 @@
       document.querySelectorAll('.chat-filter-pill').forEach(btn => {
         const active = btn.dataset.filter === filter;
         btn.className = active
-          ? 'chat-filter-pill px-3 py-1 rounded-full text-xs font-semibold bg-accent text-white shrink-0 transition'
-          : 'chat-filter-pill px-3 py-1 rounded-full text-xs font-semibold bg-gray-200/80 dark:bg-[#323232] text-gray-700 dark:text-gray-300 shrink-0 transition';
+          ? 'chat-filter-pill px-2.5 py-1 rounded-full text-xs font-semibold bg-accent text-white shrink-0 transition'
+          : 'chat-filter-pill px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-200/80 dark:bg-[#323232] text-gray-700 dark:text-gray-300 shrink-0 transition';
       });
       renderSidebarList();
     };
@@ -2466,18 +3374,59 @@
       if (!container) return;
       const q = searchQuery.trim().toLowerCase();
 
+      // Update Archived count badge
+      const allConvos = getAllConversationsForCurrentUser(true);
+      const archivedCount = allConvos.filter(c => c.isArchived).length;
+      const archBadge = document.getElementById('archivedCountBadge');
+      if (archBadge) {
+        archBadge.textContent = archivedCount;
+        archBadge.classList.toggle('hidden', archivedCount === 0);
+      }
+
+      // If user is searching in the top search bar, check for EXACT username or nickname matches across global directory
+      let discoveryHtml = '';
+      if (q) {
+        const exactMatches = findUsersByExactQuery(q);
+        if (exactMatches.length > 0) {
+          discoveryHtml = `
+            <div class="mb-2 p-2 rounded-xl bg-accent-soft border border-accent/30 space-y-1.5">
+              <div class="px-1 text-[10px] font-bold uppercase tracking-wider text-accent">Discovered User (Exact Match)</div>
+              ${exactMatches.map(u => `
+                <div class="p-2 rounded-lg bg-white dark:bg-[#2A2A2A] flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <div class="w-8 h-8 rounded-full overflow-hidden shrink-0">${renderAvatarHTML(u, 'text-xs')}</div>
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold truncate">${escapeHtml(u.name)}</div>
+                      <div class="text-[11px] text-gray-500 truncate">@${escapeHtml(u.username)}</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" onclick="addContactAndOpenChat('${u.id}', false)" class="px-2.5 py-1 rounded-lg bg-accent text-white text-[11px] font-semibold">Chat</button>
+                    <button type="button" onclick="addContactAndOpenChat('${u.id}', true)" title="Start Dedicated Private Chat" class="p-1.5 rounded-lg border border-gray-300 dark:border-[#444] text-[11px]">
+                      <i class="fa-solid fa-lock"></i>
+                    </button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }
+      }
+
       if (activeNav === 'contacts') {
-        const filteredUsers = state.users.filter(u =>
-          u.id !== state.currentUserId &&
-          (u.name.toLowerCase().includes(q) || u.username.toLowerCase().includes(q) || (u.role || '').toLowerCase().includes(q))
+        const knownUsers = getKnownContactsForCurrentUser().filter(u =>
+          !q || u.name.toLowerCase().includes(q) || u.username.toLowerCase().includes(q)
         );
 
-        if (filteredUsers.length === 0) {
-          container.innerHTML = `<div class="p-6 text-center text-xs text-gray-500">No matching users found.</div>`;
+        if (!discoveryHtml && knownUsers.length === 0) {
+          container.innerHTML = `<div class="p-6 text-center text-xs text-gray-500 space-y-1">
+            <p class="font-semibold">No contacts shown</p>
+            <p>For privacy, users are hidden until you search their exact <b>@username</b> or <b>nickname</b> above.</p>
+          </div>`;
           return;
         }
 
-        container.innerHTML = filteredUsers.map(u => {
+        container.innerHTML = discoveryHtml + knownUsers.map(u => {
           const isBlocked = state.blockedUserIds.includes(u.id);
           const pres = getPresenceMeta(u.presence || 'online');
           return `
@@ -2502,9 +3451,15 @@
         return;
       }
 
-      let convos = getAllConversationsForCurrentUser();
-      if (chatFilter === 'direct') convos = convos.filter(c => c.type === 'direct');
-      if (chatFilter === 'groups') convos = convos.filter(c => c.type === 'group');
+      let convos = allConvos;
+      if (chatFilter === 'archived') {
+        convos = convos.filter(c => c.isArchived);
+      } else {
+        convos = convos.filter(c => !c.isArchived);
+        if (chatFilter === 'direct') convos = convos.filter(c => c.type === 'direct');
+        if (chatFilter === 'groups') convos = convos.filter(c => c.type === 'group');
+      }
+
       if (q) {
         convos = convos.filter(c =>
           c.title.toLowerCase().includes(q) ||
@@ -2513,12 +3468,12 @@
         );
       }
 
-      if (convos.length === 0) {
-        container.innerHTML = `<div class="p-6 text-center text-xs text-gray-500">No conversations match your filter.</div>`;
+      if (!discoveryHtml && convos.length === 0) {
+        container.innerHTML = `<div class="p-6 text-center text-xs text-gray-500">${chatFilter === 'archived' ? 'No archived conversations.' : 'No conversations yet. Search an exact @username or nickname above to start chatting!'}</div>`;
         return;
       }
 
-      container.innerHTML = convos.map(c => {
+      container.innerHTML = discoveryHtml + convos.map(c => {
         const isActive = c.id === state.activeConversationId;
         const preview = c.lastMessage ? summarizeMessage(c.lastMessage) : c.subtitle;
         const timeStr = c.lastMessage ? formatTime(c.lastMessage.timestamp) : '';
@@ -2536,7 +3491,11 @@
             </div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-1.5">
-                <span class="font-semibold text-sm truncate ${isActive ? 'text-accent' : ''}">${escapeHtml(c.title)}</span>
+                <span class="font-semibold text-sm truncate ${isActive ? 'text-accent' : ''}">
+                  ${c.isPinned ? '<i class="fa-solid fa-thumbtack text-accent text-[10px] mr-1"></i>' : ''}
+                  ${c.isPrivate ? '<i class="fa-solid fa-lock text-amber-600 text-[10px] mr-1"></i>' : ''}
+                  ${escapeHtml(c.title)}
+                </span>
                 <div class="flex items-center gap-1.5 shrink-0">
                   ${unreadBadge}
                   <span class="text-[10px] text-gray-400">${timeStr}</span>
@@ -2550,6 +3509,7 @@
     }
 
     window.openConversation = function(convId) {
+      if (!isCurrentUserMemberOfConversation(convId)) return;
       state.activeConversationId = convId;
       cancelComposerContext();
       markConversationRead(convId);
@@ -2567,43 +3527,101 @@
     window.startDirectChatWithUser = function(targetUserId) {
       const me = getCurrentUser();
       if (!me) return;
+      if (!state.knownContactIds.includes(targetUserId)) {
+        state.knownContactIds.push(targetUserId);
+      }
       const convId = getDirectConvId(me.id, targetUserId);
       openConversation(convId);
     };
 
     // =========================================================================
-    // ACTIVE CHAT & MESSAGE BUBBLE RENDERING
+    // ACTIVE CHAT, TYPING INDICATOR & MESSAGE BUBBLE RENDERING
     // =========================================================================
+    function renderTypingIndicator() {
+      const bar = document.getElementById('typingIndicatorBar');
+      const txt = document.getElementById('typingIndicatorText');
+      const convId = state.activeConversationId;
+      if (!bar || !txt || !convId || !isCurrentUserMemberOfConversation(convId)) {
+        if (bar) bar.classList.add('hidden');
+        return;
+      }
+
+      const convTyping = typingStates[convId] || {};
+      const now = Date.now();
+      const activeTypers = Object.values(convTyping).filter(t =>
+        t.userId !== state.currentUserId && t.isTyping && (now - (t.updatedAt || 0) < 6000)
+      );
+
+      if (activeTypers.length === 0) {
+        bar.classList.add('hidden');
+        return;
+      }
+
+      const names = activeTypers.map(t => t.userName || getUserById(t.userId).name);
+      txt.textContent = names.length === 1
+        ? `${names[0]} is typing...`
+        : `${names.join(', ')} are typing...`;
+      bar.classList.remove('hidden');
+    }
+
     function renderActiveChat() {
       const convId = state.activeConversationId;
       const headerTitle = document.getElementById('chatHeaderTitle');
       const headerSub = document.getElementById('chatHeaderSub');
       const headerAvatar = document.getElementById('chatHeaderAvatar');
       const headerBadge = document.getElementById('chatHeaderBadge');
+      const privateBadge = document.getElementById('chatHeaderPrivateBadge');
       const blockBtn = document.getElementById('headerBlockBtn');
+      const groupSettingsBtn = document.getElementById('headerGroupSettingsBtn');
+      const contactSoundBtn = document.getElementById('headerContactSoundBtn');
+      const pinBtn = document.getElementById('headerPinChatBtn');
+      const archiveBtn = document.getElementById('headerArchiveChatBtn');
       const blockedBanner = document.getElementById('blockedUserBanner');
       const feed = document.getElementById('messagesFeed');
       if (!feed) return;
 
-      if (!convId) {
+      if (!convId || !isCurrentUserMemberOfConversation(convId)) {
         headerTitle.textContent = 'Select a conversation';
-        headerSub.textContent = 'Choose a contact or group to begin';
+        headerSub.textContent = 'Search an exact @username or nickname to start chatting';
         headerAvatar.innerHTML = '';
-        feed.innerHTML = '';
+        headerBadge.classList.add('hidden');
+        privateBadge.classList.add('hidden');
+        blockBtn.classList.add('hidden');
+        groupSettingsBtn.classList.add('hidden');
+        contactSoundBtn.classList.add('hidden');
+        blockedBanner.classList.add('hidden');
+        renderActiveChatListenPartyBanner();
+        renderTypingIndicator();
+        feed.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center p-6">
+            <div class="w-12 h-12 rounded-2xl bg-accent-soft text-accent flex items-center justify-center text-xl mb-3">
+              <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <h4 class="font-bold text-sm">Private Workspace Ready</h4>
+            <p class="text-xs text-gray-500 dark:text-gray-400 max-w-xs mt-1">Select a conversation on the left, create a group, or search an exact @username/nickname to connect.</p>
+          </div>
+        `;
         return;
       }
 
       markConversationRead(convId);
-      let isBlocked = false;
+      const isPinned = state.pinnedConvIds.includes(convId);
+      const isArchived = state.archivedConvIds.includes(convId);
+      if (pinBtn) pinBtn.classList.toggle('text-accent', isPinned);
+      if (archiveBtn) archiveBtn.classList.toggle('text-accent', isArchived);
 
       if (convId.startsWith('grp_')) {
-        const grp = state.groups.find(g => g.id === convId) || { id: convId, name: 'Group Chat', icon: '👥', memberIds: [] };
+        const grp = state.groups.find(g => g.id === convId);
+        if (!grp) return;
         headerTitle.textContent = grp.name;
         const memberNames = grp.memberIds.map(id => getUserById(id).name).join(', ');
         headerSub.textContent = memberNames || `${grp.memberIds.length} members`;
-        headerAvatar.innerHTML = `<div class="w-full h-full bg-accent-soft text-accent flex items-center justify-center text-base font-bold">${grp.icon || '👥'}</div>`;
+        headerAvatar.innerHTML = renderGroupAvatarHTML(grp, 'text-base');
         headerBadge.classList.remove('hidden');
+        privateBadge.classList.add('hidden');
         blockBtn.classList.add('hidden');
+        contactSoundBtn.classList.add('hidden');
+        groupSettingsBtn.classList.remove('hidden');
         blockedBanner.classList.add('hidden');
       } else {
         const partnerId = getPartnerIdFromDirectConv(convId);
@@ -2618,14 +3636,20 @@
           </div>
         `;
         headerBadge.classList.add('hidden');
+        privateBadge.classList.toggle('hidden', !state.privateConvIds.includes(convId));
         blockBtn.classList.remove('hidden');
+        contactSoundBtn.classList.remove('hidden');
+        groupSettingsBtn.classList.add('hidden');
 
-        isBlocked = state.blockedUserIds.includes(partnerId);
+        const isBlocked = state.blockedUserIds.includes(partnerId);
         blockedBanner.classList.toggle('hidden', !isBlocked);
         blockBtn.innerHTML = isBlocked
-          ? `<i class="fa-solid fa-unlock text-rose-600"></i><span class="hidden md:inline text-rose-600">Unblock</span>`
-          : `<i class="fa-solid fa-ban"></i><span class="hidden md:inline">Block</span>`;
+          ? `<i class="fa-solid fa-unlock text-rose-600"></i><span class="hidden lg:inline text-rose-600">Unblock</span>`
+          : `<i class="fa-solid fa-ban"></i><span class="hidden lg:inline">Block</span>`;
       }
+
+      renderActiveChatListenPartyBanner();
+      renderTypingIndicator();
 
       const msgs = state.messages[convId] || [];
       if (msgs.length === 0) {
@@ -2635,7 +3659,7 @@
               <i class="fa-regular fa-comments"></i>
             </div>
             <h4 class="font-bold text-sm">Start the conversation</h4>
-            <p class="text-xs text-gray-500 dark:text-gray-400 max-w-xs mt-1">Send a message, share a photo, attach a file, record a voice note, or play YouTube music together.</p>
+            <p class="text-xs text-gray-500 dark:text-gray-400 max-w-xs mt-1">Send a message, GIF, view-once photo, file, voice note, or start a synchronized Listen Party.</p>
           </div>
         `;
         return;
@@ -2664,13 +3688,45 @@
 
       if (msg.type === 'text') {
         bodyHtml += `<p class="text-xs sm:text-sm whitespace-pre-wrap break-words leading-relaxed">${escapeHtml(msg.content)}</p>`;
-      } else if (msg.type === 'image') {
+      } else if (msg.type === 'gif') {
         bodyHtml += `
           <div class="space-y-1">
-            <img src="${msg.dataUrl}" alt="Shared photo" data-msg-id="${escapeHtml(msg.id)}" onclick="openMessageImageLightbox(this.dataset.msgId)" class="max-h-60 max-w-full rounded-xl cursor-zoom-in object-cover border border-black/10" />
-            ${msg.caption ? `<p class="text-xs">${escapeHtml(msg.caption)}</p>` : ''}
+            <img src="${escapeHtml(msg.gifUrl)}" alt="${escapeHtml(msg.title || 'GIF')}" class="max-h-52 max-w-full rounded-xl object-cover border border-black/10" />
+            <div class="text-[10px] opacity-60 font-semibold">GIF</div>
           </div>
         `;
+      } else if (msg.type === 'image') {
+        if (msg.viewOnce) {
+          if (msg.expired || !msg.dataUrl) {
+            bodyHtml += `
+              <div class="flex items-center gap-2 py-1 text-xs italic opacity-70">
+                <i class="fa-solid fa-fire-flame-curved text-amber-600"></i>
+                <span>View-once photo opened & expired</span>
+              </div>
+            `;
+          } else if (isMine) {
+            bodyHtml += `
+              <div class="flex items-center gap-2 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300">
+                <span class="w-5 h-5 rounded-full bg-amber-500 text-white flex items-center justify-center text-[10px]">1</span>
+                <span>Sent View-Once Photo (unopened)</span>
+              </div>
+            `;
+          } else {
+            bodyHtml += `
+              <button type="button" onclick="openViewOncePhoto('${escapeHtml(msg.id)}')" class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-800 dark:text-amber-200 text-xs font-bold transition">
+                <span class="w-6 h-6 rounded-full bg-amber-500 text-white flex items-center justify-center text-xs font-bold shrink-0">1</span>
+                <span>Tap to View Photo Once</span>
+              </button>
+            `;
+          }
+        } else {
+          bodyHtml += `
+            <div class="space-y-1">
+              <img src="${msg.dataUrl}" alt="Shared photo" data-msg-id="${escapeHtml(msg.id)}" onclick="openMessageImageLightbox(this.dataset.msgId)" class="max-h-60 max-w-full rounded-xl cursor-zoom-in object-cover border border-black/10" />
+              ${msg.caption ? `<p class="text-xs">${escapeHtml(msg.caption)}</p>` : ''}
+            </div>
+          `;
+        }
       } else if (msg.type === 'file') {
         bodyHtml += `
           <a href="${msg.dataUrl}" download="${escapeHtml(msg.fileName || 'file')}" class="flex items-center gap-2.5 p-2.5 rounded-xl bg-black/5 dark:bg-white/10 hover:bg-black/10 transition">
@@ -2773,18 +3829,21 @@
     }
 
     // =========================================================================
-    // SENDING, REPLYING, EDITING & REACTIONS
+    // SENDING, REPLYING, EDITING, REACTIONS & VIEW-ONCE EXPIRATION
     // =========================================================================
     function appendMessage(payload) {
       const me = getCurrentUser();
       const convId = state.activeConversationId;
-      if (!me || !convId) return;
+      if (!me || !convId || !isCurrentUserMemberOfConversation(convId)) return;
 
       if (!convId.startsWith('grp_')) {
         const partnerId = getPartnerIdFromDirectConv(convId);
         if (state.blockedUserIds.includes(partnerId)) {
           showToast('Unblock this user to send messages');
           return;
+        }
+        if (partnerId && !state.knownContactIds.includes(partnerId)) {
+          state.knownContactIds.push(partnerId);
         }
       }
 
@@ -2807,6 +3866,8 @@
       if (!state.messages[convId]) state.messages[convId] = [];
       state.messages[convId].push(msgObj);
       cancelComposerContext();
+      clearTimeout(typingStopTimer);
+      pushTypingStatusToCloud(convId, false);
       saveState();
       pushMessageToCloud(convId, msgObj);
       renderSidebarList();
@@ -2898,14 +3959,61 @@
       renderActiveChat();
     };
 
+    // View-Once Photo Viewer & Self-Destruct
+    window.openViewOncePhoto = function(msgId) {
+      const convId = state.activeConversationId;
+      const list = state.messages[convId] || [];
+      const msg = list.find(m => m.id === msgId);
+      if (!msg || !msg.viewOnce || msg.expired || !msg.dataUrl) return;
+      activeViewOnceMsgId = msgId;
+      document.getElementById('viewOnceViewerImage').src = msg.dataUrl;
+      document.getElementById('viewOnceViewerModal').classList.remove('hidden');
+    };
+
+    window.closeAndExpireViewOncePhoto = function() {
+      document.getElementById('viewOnceViewerModal').classList.add('hidden');
+      document.getElementById('viewOnceViewerImage').src = '';
+      if (activeViewOnceMsgId && state.activeConversationId) {
+        const convId = state.activeConversationId;
+        const list = state.messages[convId] || [];
+        const msg = list.find(m => m.id === activeViewOnceMsgId);
+        if (msg) {
+          msg.expired = true;
+          msg.dataUrl = '';
+          saveState();
+          pushMessageToCloud(convId, msg);
+          renderSidebarList();
+          renderActiveChat();
+          showToast('View-once photo deleted');
+        }
+      }
+      activeViewOnceMsgId = null;
+    };
+
     // =========================================================================
-    // EMOJI PICKER, PHOTOS, FILES & VOICE MESSAGES
+    // CATEGORIZED EMOJI PICKER, ANIMATED GIF PICKER, PHOTOS, FILES & VOICE
     // =========================================================================
+    function renderEmojiCategoryTabs() {
+      const tabsEl = document.getElementById('emojiCategoryTabs');
+      if (!tabsEl) return;
+      tabsEl.innerHTML = EMOJI_CATEGORIES.map(cat => {
+        const active = cat.id === activeEmojiCategoryId;
+        return `<button type="button" onclick="selectEmojiCategory('${cat.id}')" title="${escapeHtml(cat.label)}" class="px-2 py-1 rounded-lg text-base shrink-0 ${active ? 'bg-accent-soft ring-1 ring-accent' : 'hover:bg-gray-100 dark:hover:bg-[#353535]'} transition">${cat.icon}</button>`;
+      }).join('');
+    }
+
+    window.selectEmojiCategory = function(catId) {
+      activeEmojiCategoryId = catId;
+      renderEmojiCategoryTabs();
+      renderEmojiGridItems();
+    };
+
     function renderEmojiGridItems() {
       const grid = document.getElementById('emojiGrid');
       if (!grid) return;
-      grid.innerHTML = EMOJI_LIST.map(em => `
-        <button type="button" data-emoji="${em}" onclick="handleEmojiSelected(this.dataset.emoji)" class="min-h-[40px] p-1 rounded-xl hover:bg-gray-100 dark:hover:bg-[#383838] active:scale-110 flex items-center justify-center transition">${em}</button>
+      const cat = EMOJI_CATEGORIES.find(c => c.id === activeEmojiCategoryId) || EMOJI_CATEGORIES[0];
+      grid.innerHTML = cat.items.map(em => `
+        <button type="button" data-emoji="${em}" onclick="handleEmojiSelected(this.dataset.emoji)" class="min-h-[38px] p-1 rounded-xl hover:bg-gray-100 dark:hover:bg-[#383838] active:scale-110 flex items-center justify-center transition">${em}</button>
       `).join('');
     }
 
@@ -2931,7 +4039,9 @@
       emojiReactTargetMsgId = null;
       document.getElementById('emojiPickerHeaderLabel').textContent = 'Pick an Emoji';
       closeProfileQuickMenu();
+      closeGifPicker();
       if (isOpening) {
+        renderEmojiCategoryTabs();
         renderEmojiGridItems();
         popover.classList.remove('hidden');
       } else {
@@ -2949,6 +4059,8 @@
       emojiReactTargetMsgId = msgId;
       document.getElementById('emojiPickerHeaderLabel').textContent = 'React to Message';
       closeProfileQuickMenu();
+      closeGifPicker();
+      renderEmojiCategoryTabs();
       renderEmojiGridItems();
       popover.classList.remove('hidden');
     };
@@ -2971,14 +4083,80 @@
       } catch (err) {}
     }
 
-    window.triggerImageUpload = () => document.getElementById('imageFileInput').click();
+    // Animated GIF Picker
+    window.toggleGifPicker = function(e) {
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      const pop = document.getElementById('gifPopover');
+      if (!pop) return;
+      closeEmojiPicker();
+      closeProfileQuickMenu();
+      if (pop.classList.contains('hidden')) {
+        document.getElementById('gifSearchInput').value = '';
+        renderGifGrid(CURATED_GIFS);
+        pop.classList.remove('hidden');
+      } else {
+        pop.classList.add('hidden');
+      }
+    };
+
+    window.closeGifPicker = function() {
+      const pop = document.getElementById('gifPopover');
+      if (pop) pop.classList.add('hidden');
+    };
+
+    window.handleGifSearchSubmit = function(e) {
+      e.preventDefault();
+      const q = document.getElementById('gifSearchInput').value.trim().toLowerCase();
+      if (!q) {
+        renderGifGrid(CURATED_GIFS);
+        return;
+      }
+      const filtered = CURATED_GIFS.filter(g => g.title.toLowerCase().includes(q) || g.tags.includes(q));
+      renderGifGrid(filtered.length ? filtered : CURATED_GIFS);
+    };
+
+    function renderGifGrid(gifs) {
+      const grid = document.getElementById('gifResultsGrid');
+      if (!grid) return;
+      grid.innerHTML = gifs.map(g => `
+        <button type="button" data-url="${escapeHtml(g.url)}" data-title="${escapeHtml(g.title)}" onclick="sendGifMessage(this.dataset.url, this.dataset.title)" class="group relative rounded-xl overflow-hidden border border-gray-200 dark:border-[#3A3A3A] hover:border-accent h-24 bg-black">
+          <img src="${escapeHtml(g.url)}" alt="${escapeHtml(g.title)}" class="w-full h-full object-cover" />
+          <span class="absolute bottom-0 inset-x-0 bg-black/60 text-white text-[10px] font-semibold px-1.5 py-0.5 truncate">${escapeHtml(g.title)}</span>
+        </button>
+      `).join('');
+    }
+
+    window.sendGifMessage = function(gifUrl, title) {
+      closeGifPicker();
+      appendMessage({ type: 'gif', gifUrl, title });
+    };
+
+    window.toggleViewOnceMode = function(enabled) {
+      isNextPhotoViewOnce = enabled;
+      const banner = document.getElementById('viewOnceBanner');
+      if (banner) banner.classList.toggle('hidden', !enabled);
+    };
+
+    window.triggerImageUpload = (viewOnce = false) => {
+      toggleViewOnceMode(viewOnce);
+      document.getElementById('imageFileInput').click();
+    };
+
     window.triggerFileUpload = () => document.getElementById('genericFileInput').click();
 
     window.handleImageSelected = async function(e) {
       const file = e.target.files[0];
-      if (!file) return;
+      if (!file) {
+        toggleViewOnceMode(false);
+        return;
+      }
       const compressed = await compressImageToDataUrl(file, 960, 0.78);
-      appendMessage({ type: 'image', dataUrl: compressed, caption: '' });
+      const viewOnce = isNextPhotoViewOnce;
+      toggleViewOnceMode(false);
+      appendMessage({ type: 'image', dataUrl: compressed, caption: '', viewOnce, expired: false });
       e.target.value = '';
     };
 
@@ -3002,7 +4180,7 @@
     window.openMessageImageLightbox = function(msgId) {
       const list = state.messages[state.activeConversationId] || [];
       const msg = list.find(m => m.id === msgId);
-      if (!msg || !msg.dataUrl) return;
+      if (!msg || !msg.dataUrl || msg.viewOnce) return;
       document.getElementById('lightboxImage').src = msg.dataUrl;
       document.getElementById('imageLightboxModal').classList.remove('hidden');
     };
@@ -3084,7 +4262,7 @@
     };
 
     // =========================================================================
-    // MODALS: CREATE USER, EDIT PROFILE, CREATE GROUP, SWITCH USER, SETTINGS
+    // MODALS: CREATE USER, EDIT PROFILE, CREATE/EDIT GROUP, SWITCH USER
     // =========================================================================
     window.closeModal = function(id) {
       const el = document.getElementById(id);
@@ -3243,6 +4421,7 @@
         () => {
           const deletedId = me.id;
           state.users = state.users.filter(u => u.id !== deletedId);
+          state.savedDeviceUserIds = state.savedDeviceUserIds.filter(id => id !== deletedId);
           state.currentUserId = null;
           saveState();
           removeUserFromCloud(deletedId);
@@ -3252,25 +4431,79 @@
       );
     };
 
+    // CREATE GROUP MODAL (With Custom Group Image & Exact Search Member Adding)
     window.openCreateGroupModal = function() {
       document.getElementById('groupNameInput').value = '';
-      selectedGroupIcon = GROUP_ICONS[0];
+      document.getElementById('groupMemberExactInput').value = '';
+      newGroupBuilder = {
+        icon: GROUP_ICONS[0],
+        customAvatarUrl: '',
+        selectedMemberIds: getKnownContactsForCurrentUser().map(u => u.id)
+      };
+
+      renderNewGroupAvatarPreview();
       document.getElementById('groupIconPicker').innerHTML = GROUP_ICONS.map(ic => `
-        <button type="button" onclick="selectedGroupIcon='${ic}'; document.querySelectorAll('.grp-ic-btn').forEach(b=>b.classList.remove('ring-2','ring-accent')); this.classList.add('ring-2','ring-accent');" class="grp-ic-btn w-9 h-9 rounded-xl bg-gray-100 dark:bg-[#333] text-base flex items-center justify-center ${ic === selectedGroupIcon ? 'ring-2 ring-accent' : ''}">${ic}</button>
+        <button type="button" onclick="newGroupBuilder.icon='${ic}'; newGroupBuilder.customAvatarUrl=''; renderNewGroupAvatarPreview();" class="w-9 h-9 rounded-xl bg-gray-100 dark:bg-[#333] text-base flex items-center justify-center hover:ring-2 hover:ring-accent transition">${ic}</button>
       `).join('');
 
-      const otherUsers = state.users.filter(u => u.id !== state.currentUserId);
-      document.getElementById('groupMembersChecklist').innerHTML = otherUsers.map(u => `
-        <label class="flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-white dark:hover:bg-[#2A2A2A] cursor-pointer text-xs">
-          <input type="checkbox" value="${u.id}" class="grp-member-chk rounded text-accent" />
-          <div class="w-6 h-6 rounded-full overflow-hidden shrink-0">${renderAvatarHTML(u, 'text-[10px]')}</div>
-          <span class="font-semibold truncate">${escapeHtml(u.name)}</span>
-          <span class="text-gray-400 truncate">@${escapeHtml(u.username)}</span>
-        </label>
-      `).join('');
-
+      renderNewGroupMembersChecklist();
       document.getElementById('createGroupModal').classList.remove('hidden');
     };
+
+    window.handleNewGroupImageUpload = async function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      newGroupBuilder.customAvatarUrl = await compressImageToDataUrl(file, 256, 0.82);
+      renderNewGroupAvatarPreview();
+    };
+
+    function renderNewGroupAvatarPreview() {
+      const box = document.getElementById('newGroupAvatarPreview');
+      if (!box) return;
+      box.innerHTML = renderGroupAvatarHTML(newGroupBuilder, 'text-2xl');
+    }
+
+    window.addExactUserToNewGroupList = function() {
+      const input = document.getElementById('groupMemberExactInput');
+      const matches = findUsersByExactQuery(input.value);
+      if (matches.length === 0) {
+        showToast('No user found with that exact username or nickname');
+        return;
+      }
+      matches.forEach(u => {
+        if (!newGroupBuilder.selectedMemberIds.includes(u.id)) {
+          newGroupBuilder.selectedMemberIds.push(u.id);
+        }
+        if (!state.knownContactIds.includes(u.id)) {
+          state.knownContactIds.push(u.id);
+        }
+      });
+      input.value = '';
+      renderNewGroupMembersChecklist();
+      showToast(`Added ${matches[0].name}`);
+    };
+
+    function renderNewGroupMembersChecklist() {
+      const box = document.getElementById('groupMembersChecklist');
+      if (!box) return;
+      if (newGroupBuilder.selectedMemberIds.length === 0) {
+        box.innerHTML = `<div class="text-[11px] text-gray-500 p-2 text-center">No members added yet. Enter an exact @username or nickname above to add members.</div>`;
+        return;
+      }
+      box.innerHTML = newGroupBuilder.selectedMemberIds.map(uid => {
+        const u = getUserById(uid);
+        return `
+          <label class="flex items-center justify-between gap-2 p-1.5 rounded-lg bg-white dark:bg-[#2A2A2A] text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <input type="checkbox" value="${u.id}" checked class="grp-member-chk rounded text-accent" />
+              <div class="w-6 h-6 rounded-full overflow-hidden shrink-0">${renderAvatarHTML(u, 'text-[10px]')}</div>
+              <span class="font-semibold truncate">${escapeHtml(u.name)}</span>
+              <span class="text-gray-400 truncate">@${escapeHtml(u.username)}</span>
+            </div>
+          </label>
+        `;
+      }).join('');
+    }
 
     window.handleCreateGroupSubmit = function(e) {
       e.preventDefault();
@@ -3285,8 +4518,9 @@
       const newGroup = {
         id: 'grp_' + Date.now(),
         name,
-        icon: selectedGroupIcon,
-        memberIds: [me.id, ...checked]
+        icon: newGroupBuilder.icon,
+        customAvatarUrl: newGroupBuilder.customAvatarUrl || '',
+        memberIds: Array.from(new Set([me.id, ...checked]))
       };
       state.groups.push(newGroup);
       state.activeConversationId = newGroup.id;
@@ -3297,10 +4531,147 @@
       showToast(`Group "${name}" created`);
     };
 
+    // GROUP SETTINGS MODAL (Rename, Upload Picture, Add/Remove Members, Delete Group)
+    window.openGroupSettingsModal = function() {
+      const convId = state.activeConversationId;
+      if (!convId || !convId.startsWith('grp_')) return;
+      const grp = state.groups.find(g => g.id === convId);
+      if (!grp) return;
+
+      editGroupBuilder = {
+        icon: grp.icon || GROUP_ICONS[0],
+        customAvatarUrl: grp.customAvatarUrl || ''
+      };
+
+      document.getElementById('editGroupNameInput').value = grp.name;
+      document.getElementById('addGroupMemberSearchInput').value = '';
+      renderEditGroupAvatarPreview();
+
+      document.getElementById('editGroupIconRow').innerHTML = GROUP_ICONS.map(ic => `
+        <button type="button" onclick="editGroupBuilder.icon='${ic}'; editGroupBuilder.customAvatarUrl=''; renderEditGroupAvatarPreview();" class="w-8 h-8 rounded-lg bg-gray-100 dark:bg-[#333] text-sm flex items-center justify-center hover:ring-2 hover:ring-accent">${ic}</button>
+      `).join('');
+
+      renderGroupSettingsMembersList(grp);
+      document.getElementById('groupSettingsModal').classList.remove('hidden');
+    };
+
+    window.handleEditGroupImageUpload = async function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      editGroupBuilder.customAvatarUrl = await compressImageToDataUrl(file, 256, 0.82);
+      renderEditGroupAvatarPreview();
+    };
+
+    function renderEditGroupAvatarPreview() {
+      const box = document.getElementById('editGroupAvatarPreview');
+      if (!box) return;
+      box.innerHTML = renderGroupAvatarHTML(editGroupBuilder, 'text-2xl');
+    }
+
+    function renderGroupSettingsMembersList(grp) {
+      const container = document.getElementById('groupSettingsCurrentMembers');
+      if (!container) return;
+      container.innerHTML = grp.memberIds.map(uid => {
+        const u = getUserById(uid);
+        const isMe = uid === state.currentUserId;
+        return `
+          <div class="flex items-center justify-between p-1.5 rounded-lg bg-white dark:bg-[#2A2A2A] text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-6 h-6 rounded-full overflow-hidden shrink-0">${renderAvatarHTML(u, 'text-[10px]')}</div>
+              <span class="font-semibold truncate">${escapeHtml(u.name)} ${isMe ? '(You)' : ''}</span>
+            </div>
+            ${!isMe && grp.memberIds.length > 2 ? `
+              <button type="button" onclick="removeMemberFromActiveGroup('${uid}')" class="text-rose-600 hover:underline text-[11px] font-semibold shrink-0">Remove</button>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.saveGroupMetadataEdits = function() {
+      const convId = state.activeConversationId;
+      const grp = state.groups.find(g => g.id === convId);
+      if (!grp) return;
+      const newName = document.getElementById('editGroupNameInput').value.trim();
+      if (newName) grp.name = newName;
+      grp.icon = editGroupBuilder.icon;
+      grp.customAvatarUrl = editGroupBuilder.customAvatarUrl;
+      saveState();
+      pushGroupToCloud(grp);
+      refreshAllUI();
+      showToast('Group settings saved');
+    };
+
+    window.handleAddMemberToGroup = function(e) {
+      e.preventDefault();
+      const convId = state.activeConversationId;
+      const grp = state.groups.find(g => g.id === convId);
+      if (!grp) return;
+
+      const input = document.getElementById('addGroupMemberSearchInput');
+      const matches = findUsersByExactQuery(input.value);
+      if (matches.length === 0) {
+        showToast('No user found with that exact username or nickname');
+        return;
+      }
+
+      const target = matches[0];
+      if (!grp.memberIds.includes(target.id)) {
+        grp.memberIds.push(target.id);
+        saveState();
+        pushGroupToCloud(grp);
+        renderGroupSettingsMembersList(grp);
+        refreshAllUI();
+        showToast(`Added ${target.name} to ${grp.name}`);
+      } else {
+        showToast(`${target.name} is already in this group`);
+      }
+      input.value = '';
+    };
+
+    window.removeMemberFromActiveGroup = function(uid) {
+      const convId = state.activeConversationId;
+      const grp = state.groups.find(g => g.id === convId);
+      if (!grp) return;
+      grp.memberIds = grp.memberIds.filter(id => id !== uid);
+      saveState();
+      pushGroupToCloud(grp);
+      renderGroupSettingsMembersList(grp);
+      refreshAllUI();
+      showToast('Member removed from group');
+    };
+
+    window.deleteCurrentGroupForAll = function() {
+      const convId = state.activeConversationId;
+      const grp = state.groups.find(g => g.id === convId);
+      if (!grp) return;
+      openConfirmDialog(
+        `Delete Group "${grp.name}"?`,
+        'This will permanently delete the group and all its messages for all members.',
+        () => {
+          const oldMsgs = state.messages[convId] || [];
+          oldMsgs.forEach(m => removeMessageFromCloud(m.id));
+          delete state.messages[convId];
+          state.groups = state.groups.filter(g => g.id !== convId);
+          state.activeConversationId = null;
+          saveState();
+          removeGroupFromCloud(convId);
+          closeModal('groupSettingsModal');
+          refreshAllUI();
+          showToast('Group permanently deleted');
+        }
+      );
+    };
+
+    // SWITCH ACCOUNT MODAL (Only Accounts Previously Signed Into on This Device)
     window.openSwitchUserModal = function() {
       pendingSwitchUserId = null;
       document.getElementById('switchPasswordPromptBox').classList.add('hidden');
-      document.getElementById('switchUserList').innerHTML = state.users.map(u => {
+      const deviceUsers = state.users.filter(u =>
+        u.id === state.currentUserId || (state.savedDeviceUserIds || []).includes(u.id)
+      );
+
+      document.getElementById('switchUserList').innerHTML = deviceUsers.map(u => {
         const isCurrent = u.id === state.currentUserId;
         const pres = getPresenceMeta(u.presence || 'online');
         return `
@@ -3370,8 +4741,25 @@
       const soundOn = state.settings.soundEnabled !== false;
       soundBtn.textContent = soundOn ? 'Enabled' : 'Muted';
       soundBtn.className = soundOn
-        ? 'px-3 py-1.5 rounded-lg bg-accent text-white text-xs font-semibold transition'
-        : 'px-3 py-1.5 rounded-lg bg-gray-200 dark:bg-[#333] text-gray-600 dark:text-gray-300 text-xs font-semibold transition';
+        ? 'px-3 py-1.5 rounded-lg bg-accent text-white text-xs font-semibold shrink-0 transition'
+        : 'px-3 py-1.5 rounded-lg bg-gray-200 dark:bg-[#333] text-gray-600 dark:text-gray-300 text-xs font-semibold shrink-0 transition';
+
+      const activeDefaultSound = state.settings.defaultSoundId || 'teams_classic';
+      const defaultSoundsGrid = document.getElementById('defaultSoundOptionsGrid');
+      if (defaultSoundsGrid) {
+        defaultSoundsGrid.innerHTML = NOTIFICATION_SOUNDS.map(s => {
+          const isSel = activeDefaultSound === s.id;
+          return `
+            <button type="button" onclick="setDefaultNotificationSound('${s.id}')" class="p-2.5 rounded-xl border ${isSel ? 'border-accent bg-accent-soft' : 'border-gray-200 dark:border-[#353535]'} text-left flex items-center justify-between gap-2 transition">
+              <div class="min-w-0">
+                <div class="text-xs font-bold truncate ${isSel ? 'text-accent' : ''}">${escapeHtml(s.name)}</div>
+                <div class="text-[10px] text-gray-500 truncate">${escapeHtml(s.desc)}</div>
+              </div>
+              <i class="fa-solid fa-volume-high text-xs ${isSel ? 'text-accent' : 'text-gray-400'} shrink-0"></i>
+            </button>
+          `;
+        }).join('');
+      }
 
       const isDark = state.settings.theme === 'dark';
       document.getElementById('themeLightBtn').className = !isDark
@@ -3498,7 +4886,7 @@
     }
 
     // =========================================================================
-    // GLOBAL SEARCH & EVENT LISTENERS
+    // GLOBAL SEARCH, TYPING BROADCAST & EVENT LISTENERS
     // =========================================================================
     window.clearGlobalSearch = function() {
       searchQuery = '';
@@ -3508,6 +4896,7 @@
     };
 
     function initEventListeners() {
+      renderEmojiCategoryTabs();
       renderEmojiGridItems();
 
       const searchInput = document.getElementById('globalSearchInput');
@@ -3516,7 +4905,7 @@
           searchQuery = e.target.value;
           document.getElementById('clearSearchBtn').classList.toggle('hidden', !searchQuery);
           if (activeNav === 'home' || activeNav === 'settings') {
-            switchNav('contacts');
+            switchNav('chat');
           } else {
             renderSidebarList();
           }
@@ -3534,6 +4923,19 @@
         msgInput.addEventListener('input', () => {
           msgInput.style.height = 'auto';
           msgInput.style.height = Math.min(msgInput.scrollHeight, 112) + 'px';
+
+          const convId = state.activeConversationId;
+          if (convId && isCurrentUserMemberOfConversation(convId)) {
+            const now = Date.now();
+            if (now - lastTypingSentAt > 2000) {
+              lastTypingSentAt = now;
+              pushTypingStatusToCloud(convId, true);
+            }
+            clearTimeout(typingStopTimer);
+            typingStopTimer = setTimeout(() => {
+              pushTypingStatusToCloud(convId, false);
+            }, 3200);
+          }
         });
       }
 
@@ -3553,6 +4955,17 @@
           (!emojiTrigger || !emojiTrigger.contains(e.target))
         ) {
           closeEmojiPicker();
+        }
+
+        const gifPopover = document.getElementById('gifPopover');
+        const gifTrigger = document.getElementById('gifTriggerBtn');
+        if (
+          gifPopover &&
+          !gifPopover.classList.contains('hidden') &&
+          !gifPopover.contains(e.target) &&
+          (!gifTrigger || !gifTrigger.contains(e.target))
+        ) {
+          closeGifPicker();
         }
       });
     }
