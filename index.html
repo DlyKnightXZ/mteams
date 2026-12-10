@@ -1390,7 +1390,7 @@
         console.warn('LocalStorage save warning:', e);
       }
     }
-    
+
     /* ==========================================================================
        FIREBASE FIRESTORE REAL-TIME SYNC ENGINE (Cross-Device Users, Chats, Messages)
        ========================================================================== */
@@ -1403,17 +1403,19 @@
       appId: "1:299809202808:web:fa12d446256bc59491038d",
       measurementId: "G-007LKQC675"
     };
-    
-    function resolveFirebaseConfig(){
-}) {
+
+    function resolveFirebaseConfig() {
       if (typeof __firebase_config !== 'undefined' && __firebase_config) {
         try { return JSON.parse(__firebase_config); } catch (e) {}
       }
       const savedCustom = localStorage.getItem(CUSTOM_FB_KEY);
       if (savedCustom) {
-        try { return JSON.parse(savedCustom); } catch (e) {}
+        try {
+          const parsed = JSON.parse(savedCustom);
+          if (parsed && parsed.apiKey && parsed.projectId) return parsed;
+        } catch (e) {}
       }
-      return null;
+      return DEFAULT_FIREBASE_CONFIG;
     }
 
     async function initCloudSync() {
@@ -1443,7 +1445,9 @@
         subscribeToCloudCollections();
       } catch (err) {
         console.error('Firebase init error, using local fallback:', err);
-        updateCloudStatusUI(false, 'Offline / Local');
+        const errCode = err && err.code ? ` (${err.code})` : '';
+        updateCloudStatusUI(false, `Offline${errCode}`);
+        showToast('Cloud connection blocked: check Firebase Anonymous Auth, Authorized Domains & Firestore Rules.', 'error');
       }
     }
 
