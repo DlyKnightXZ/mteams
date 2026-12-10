@@ -125,6 +125,45 @@
       background-size: 24px 24px;
     }
 
+    .chat-bg-waves {
+      background-color: #F4F6FB;
+      background-image: radial-gradient(circle at 100% 150%, #F4F6FB 24%, #E4E8F7 25%, #E4E8F7 28%, #F4F6FB 29%, #F4F6FB 36%, #E4E8F7 36%, #E4E8F7 40%, transparent 40%, transparent),
+                        radial-gradient(circle at 0 150%, #F4F6FB 24%, #E4E8F7 25%, #E4E8F7 28%, #F4F6FB 29%, #F4F6FB 36%, #E4E8F7 36%, #E4E8F7 40%, transparent 40%, transparent),
+                        radial-gradient(circle at 50% 100%, #E4E8F7 10%, #F4F6FB 11%, #F4F6FB 23%, #E4E8F7 24%, #E4E8F7 30%, #F4F6FB 31%, #F4F6FB 43%, #E4E8F7 44%, #E4E8F7 50%, #F4F6FB 51%, #F4F6FB 63%, #E4E8F7 64%, #E4E8F7 71%, transparent 71%, transparent);
+      background-size: 64px 32px;
+    }
+    .dark .chat-bg-waves {
+      background-color: #17181F;
+      background-image: radial-gradient(circle at 100% 150%, #17181F 24%, #222432 25%, #222432 28%, #17181F 29%, #17181F 36%, #222432 36%, #222432 40%, transparent 40%, transparent),
+                        radial-gradient(circle at 0 150%, #17181F 24%, #222432 25%, #222432 28%, #17181F 29%, #17181F 36%, #222432 36%, #222432 40%, transparent 40%, transparent);
+      background-size: 64px 32px;
+    }
+
+    .chat-bg-diagonal {
+      background-color: #F7F7F9;
+      background-image: repeating-linear-gradient(45deg, rgba(91, 95, 199, 0.05) 0, rgba(91, 95, 199, 0.05) 2px, transparent 0, transparent 50%);
+      background-size: 16px 16px;
+    }
+    .dark .chat-bg-diagonal {
+      background-color: #19191D;
+      background-image: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.03) 0, rgba(255, 255, 255, 0.03) 2px, transparent 0, transparent 50%);
+      background-size: 16px 16px;
+    }
+
+    .chat-bg-midnight {
+      background: linear-gradient(160deg, #E0E7FF 0%, #EDE9FE 50%, #FCE7F3 100%);
+    }
+    .dark .chat-bg-midnight {
+      background: linear-gradient(160deg, #0F172A 0%, #1E1B4B 55%, #31102F 100%);
+    }
+
+    .chat-bg-mint {
+      background: linear-gradient(135deg, #ECFDF5 0%, #F0FDFA 50%, #EFF6FF 100%);
+    }
+    .dark .chat-bg-mint {
+      background: linear-gradient(135deg, #0B221D 0%, #10262B 50%, #131D2E 100%);
+    }
+
     .fluent-shadow {
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.05);
     }
@@ -532,11 +571,17 @@
               </div>
             </div>
             <div class="flex flex-wrap gap-2">
+              <button onclick="openEditProfileModal()" class="px-3 py-1.5 rounded-lg bg-accent/10 text-accent border border-accent/20 text-xs font-semibold hover:bg-accent hover:text-white transition">
+                <i class="fa-solid fa-camera mr-1"></i> Edit Profile / Photo
+              </button>
               <button onclick="openSwitchUserModal()" class="px-3 py-1.5 rounded-lg bg-gray-100 dark:bg-[#323232] text-xs font-semibold hover:bg-gray-200 transition">
                 Switch Account
               </button>
-              <button onclick="signOutToAuthScreen()" class="px-3 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-xs font-semibold transition">
+              <button onclick="signOutToAuthScreen()" class="px-3 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs font-semibold transition">
                 Sign Out
+              </button>
+              <button onclick="confirmDeleteCurrentAccount()" class="px-3 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-xs font-semibold transition">
+                <i class="fa-solid fa-user-xmark mr-1"></i> Delete Account
               </button>
             </div>
           </div>
@@ -575,13 +620,25 @@
             <!-- Accent Color Palette -->
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2">Accent Color Palette</label>
-              <div id="paletteOptions" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+              <div id="paletteOptions" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
             </div>
 
             <!-- Chat Background -->
             <div>
-              <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2">Chat Background</label>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2">Chat Background & Patterns</label>
               <div id="chatBgOptions" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+            </div>
+
+            <!-- Notification Sound Toggle -->
+            <div class="pt-2 border-t border-gray-100 dark:border-[#323232] flex items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-semibold">Incoming Message Sound</div>
+                <div class="text-[11px] text-gray-500 dark:text-gray-400">Play a Teams chime when a new message arrives</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="playIncomingNotificationSound(true)" class="px-2.5 py-1 rounded-lg bg-gray-100 dark:bg-[#323232] text-[11px] font-medium hover:bg-gray-200 transition">Test</button>
+                <button type="button" id="soundToggleBtn" onclick="toggleNotificationSound()" class="px-3 py-1.5 rounded-lg bg-accent text-white text-xs font-semibold transition">Enabled</button>
+              </div>
             </div>
           </div>
 
@@ -658,11 +715,17 @@
               <button onclick="openMusicModal()" title="Search & Play YouTube Music" class="w-8 h-8 rounded-md hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 flex items-center justify-center transition">
                 <i class="fa-brands fa-youtube text-sm"></i>
               </button>
+              <button onclick="switchNav('settings')" title="Change Chat Background & Theme" class="w-8 h-8 rounded-md hover:bg-gray-100 dark:hover:bg-[#333333] text-gray-600 dark:text-gray-300 flex items-center justify-center transition">
+                <i class="fa-solid fa-palette text-xs"></i>
+              </button>
               <button id="blockUserHeaderBtn" onclick="toggleBlockCurrentChatUser()" title="Block / Unblock User" class="px-2 py-1.5 rounded-md text-xs font-medium border border-gray-200 dark:border-[#383838] hover:bg-gray-100 dark:hover:bg-[#333333] flex items-center gap-1 transition">
                 <i class="fa-solid fa-ban text-rose-500"></i>
                 <span class="hidden md:inline">Block</span>
               </button>
-              <button onclick="confirmClearCurrentChat()" title="Clear This Chat" class="w-8 h-8 rounded-md hover:bg-gray-100 dark:hover:bg-[#333333] text-gray-600 dark:text-gray-300 flex items-center justify-center transition">
+              <button onclick="confirmClearCurrentChat()" title="Clear Messages in Chat" class="w-8 h-8 rounded-md hover:bg-gray-100 dark:hover:bg-[#333333] text-gray-600 dark:text-gray-300 flex items-center justify-center transition">
+                <i class="fa-solid fa-eraser text-xs"></i>
+              </button>
+              <button onclick="confirmDeleteSingleChat()" title="Delete This Chat" class="w-8 h-8 rounded-md hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 flex items-center justify-center transition">
                 <i class="fa-solid fa-trash-can text-xs"></i>
               </button>
             </div>
@@ -713,15 +776,21 @@
             </div>
 
             <!-- Tab Content: GIF Search -->
-            <div id="pickerGifTab" class="hidden p-2.5 space-y-2 max-h-52 sm:max-h-64 overflow-y-auto">
-              <div class="relative">
-                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-400"></i>
-                <input
-                  id="gifSearchInput"
-                  type="text"
-                  placeholder="Search reaction GIFs..."
-                  class="w-full h-8 pl-8 pr-3 rounded-lg text-xs bg-gray-100 dark:bg-[#1B1B1B] border border-gray-200 dark:border-[#383838] focus:outline-none focus:border-accent"
-                />
+            <div id="pickerGifTab" class="hidden p-2.5 space-y-2 max-h-56 sm:max-h-72 overflow-y-auto">
+              <div class="flex gap-1.5">
+                <div class="relative flex-1">
+                  <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-400"></i>
+                  <input
+                    id="gifSearchInput"
+                    type="text"
+                    placeholder="Search web GIFs (e.g. cat, applause, happy)..."
+                    onkeydown="if(event.key==='Enter') searchWebGifs()"
+                    class="w-full h-8 pl-8 pr-3 rounded-lg text-xs bg-gray-100 dark:bg-[#1B1B1B] border border-gray-200 dark:border-[#383838] focus:outline-none focus:border-accent"
+                  />
+                </div>
+                <button type="button" onclick="searchWebGifs()" class="px-3 h-8 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-semibold shrink-0 transition">
+                  Search
+                </button>
               </div>
               <div id="gifGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
             </div>
@@ -751,6 +820,17 @@
 
           <!-- MESSAGE COMPOSER FOOTER (Mobile-safe flex layout without bottom bar overlap) -->
           <div id="composerWrapper" class="px-2 sm:px-6 pt-1.5 pb-16 sm:pb-4 bg-transparent shrink-0">
+            <!-- Reply / Edit Context Banner -->
+            <div id="composerContextBanner" class="hidden mb-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-[#2A2A2A] border-l-4 border-accent border border-gray-200 dark:border-[#3A3A3A] flex items-center justify-between gap-2 animate-pop">
+              <div class="min-w-0 flex-1">
+                <div id="composerContextTitle" class="text-[11px] font-bold text-accent truncate">Replying to User</div>
+                <div id="composerContextPreview" class="text-xs text-gray-500 dark:text-gray-400 truncate">Message preview...</div>
+              </div>
+              <button type="button" onclick="cancelComposerContext()" class="w-6 h-6 rounded-full hover:bg-gray-100 dark:hover:bg-[#383838] text-gray-500 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-xmark text-xs"></i>
+              </button>
+            </div>
+
             <div class="bg-white dark:bg-[#262626] rounded-xl border border-gray-300/90 dark:border-[#3A3A3A] focus-within:border-accent focus-within:ring-2 ring-accent/20 transition shadow-sm">
               <!-- Textarea -->
               <div class="px-3 pt-2 pb-1">
@@ -1203,6 +1283,63 @@
     </div>
   </div>
 
+  <!-- 11. EDIT PROFILE & PROFILE PICTURE MODAL -->
+  <div id="editProfileModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white dark:bg-[#242424] rounded-2xl border border-gray-200 dark:border-[#383838] w-full max-w-md overflow-hidden fluent-shadow animate-pop">
+      <div class="px-5 py-3.5 border-b border-gray-200 dark:border-[#333333] flex items-center justify-between">
+        <h3 class="font-bold text-base">Edit Profile & Picture</h3>
+        <button onclick="closeModal('editProfileModal')" class="w-7 h-7 rounded-lg hover:bg-gray-100 dark:hover:bg-[#333333] flex items-center justify-center text-gray-500">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-4 sm:p-5 space-y-3.5 max-h-[80vh] overflow-y-auto">
+        <div class="flex flex-col items-center gap-1.5">
+          <div id="editProfileAvatarPreview" class="w-20 h-20 rounded-full overflow-hidden ring-4 ring-accent/20 shadow-md"></div>
+          <span class="text-[11px] text-gray-500">Profile Picture Preview</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Display Name</label>
+            <input id="editProfileNameInput" type="text" oninput="updateEditProfilePreview()" class="w-full h-9 px-3 rounded-lg text-sm bg-gray-50 dark:bg-[#1B1B1B] border border-gray-300 dark:border-[#3A3A3A] focus:outline-none focus:border-accent" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Role / Status</label>
+            <input id="editProfileRoleInput" type="text" class="w-full h-9 px-3 rounded-lg text-sm bg-gray-50 dark:bg-[#1B1B1B] border border-gray-300 dark:border-[#3A3A3A] focus:outline-none focus:border-accent" />
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <label class="block text-xs font-semibold">Profile Picture Style</label>
+          <div class="grid grid-cols-3 gap-1.5 bg-gray-100 dark:bg-[#1B1B1B] p-1 rounded-lg">
+            <button type="button" onclick="setEditAvatarMode('initials')" id="editAvModeInitials" class="py-1.5 rounded-md text-xs font-semibold bg-white dark:bg-[#2C2C2C] shadow-xs">Initials</button>
+            <button type="button" onclick="setEditAvatarMode('preset')" id="editAvModePreset" class="py-1.5 rounded-md text-xs font-semibold text-gray-500">Illustrated</button>
+            <button type="button" onclick="setEditAvatarMode('upload')" id="editAvModeUpload" class="py-1.5 rounded-md text-xs font-semibold text-gray-500">Upload Photo</button>
+          </div>
+
+          <div id="editAvInitialsPanel" class="flex items-center justify-between gap-2 pt-1">
+            <span class="text-xs text-gray-500">Badge Color:</span>
+            <div id="editAvatarColorSwatches" class="flex items-center gap-1.5"></div>
+          </div>
+
+          <div id="editAvPresetPanel" class="hidden grid grid-cols-6 gap-2 pt-1"></div>
+
+          <div id="editAvUploadPanel" class="hidden pt-1">
+            <label class="w-full py-3 px-4 rounded-xl border-2 border-dashed border-gray-300 dark:border-[#3E3E3E] hover:border-accent flex flex-col items-center justify-center gap-1 cursor-pointer text-xs text-gray-500 transition">
+              <i class="fa-solid fa-cloud-arrow-up text-lg text-accent"></i>
+              <span>Choose new profile picture</span>
+              <input type="file" accept="image/*" class="hidden" onchange="handleEditAvatarFileUpload(event)" />
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="px-5 py-3 bg-gray-50 dark:bg-[#1E1E1E] border-t border-gray-200 dark:border-[#333333] flex justify-end gap-2">
+        <button onclick="closeModal('editProfileModal')" class="px-4 py-2 rounded-lg text-xs font-semibold hover:bg-gray-200 dark:hover:bg-[#333333]">Cancel</button>
+        <button onclick="saveEditedProfile()" class="px-4 py-2 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-semibold">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFICATION -->
   <div id="toastContainer" class="fixed bottom-16 sm:bottom-5 right-3 sm:right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-[90vw]"></div>
 
@@ -1234,14 +1371,21 @@
       { id: 'ocean', name: 'Ocean Blue', primary: '#0078D4', hover: '#106EBE', soft: '#E1F0FA', softDark: '#1C354D' },
       { id: 'emerald', name: 'Emerald Teal', primary: '#0F7B6C', hover: '#0B6356', soft: '#E0F5F1', softDark: '#193D38' },
       { id: 'sunset', name: 'Sunset Rose', primary: '#D1345B', hover: '#B5284B', soft: '#FCE7EC', softDark: '#4A1F2B' },
-      { id: 'amber', name: 'Warm Gold', primary: '#C27803', hover: '#A36302', soft: '#FEF3C7', softDark: '#473414' }
+      { id: 'amber', name: 'Warm Gold', primary: '#C27803', hover: '#A36302', soft: '#FEF3C7', softDark: '#473414' },
+      { id: 'violet', name: 'Royal Violet', primary: '#7C3AED', hover: '#6D28D9', soft: '#EDE9FE', softDark: '#2E1065' },
+      { id: 'crimson', name: 'Ruby Red', primary: '#DC2626', hover: '#B91C1C', soft: '#FEE2E2', softDark: '#450A0A' },
+      { id: 'slate', name: 'Graphite Slate', primary: '#475569', hover: '#334155', soft: '#F1F5F9', softDark: '#1E293B' }
     ];
 
     const CHAT_BACKGROUNDS = [
       { id: 'default', name: 'Classic Fluent', class: 'chat-bg-default' },
       { id: 'geometric', name: 'Dots Pattern', class: 'chat-bg-geometric' },
       { id: 'gradient', name: 'Aurora Mist', class: 'chat-bg-gradient' },
-      { id: 'grid', name: 'Blueprint Grid', class: 'chat-bg-grid' }
+      { id: 'grid', name: 'Blueprint Grid', class: 'chat-bg-grid' },
+      { id: 'waves', name: 'Soft Waves', class: 'chat-bg-waves' },
+      { id: 'diagonal', name: 'Diagonal Stripes', class: 'chat-bg-diagonal' },
+      { id: 'midnight', name: 'Twilight Glow', class: 'chat-bg-midnight' },
+      { id: 'mint', name: 'Mint Breeze', class: 'chat-bg-mint' }
     ];
 
     const AVATAR_COLORS = ['#5B5FC7', '#0078D4', '#0F7B6C', '#D1345B', '#D97706', '#7C3AED', '#059669', '#DC2626'];
@@ -1349,7 +1493,8 @@
         settings: {
           theme: 'light',
           paletteId: 'teams',
-          chatBg: 'default'
+          chatBg: 'default',
+          soundEnabled: true
         }
       };
     }
@@ -1583,26 +1728,48 @@
 
       // 3. Public Messages
       const msgsCol = collection(db, 'artifacts', appId, 'public', 'data', 'teams_messages');
+      let isInitialMsgSnapshot = true;
       onSnapshot(msgsCol, (snap) => {
         if (snap.empty) {
           const seedMsgs = getDefaultState().messages['grp_global_lobby'] || [];
           seedMsgs.forEach(m => syncMessageToCloud(m));
+          isInitialMsgSnapshot = false;
           return;
         }
         const grouped = {};
+        let hasNewIncomingMessage = false;
+
+        snap.docChanges().forEach(change => {
+          if (change.type === 'added' && !isInitialMsgSnapshot) {
+            const addedMsg = change.doc.data();
+            if (addedMsg && addedMsg.senderId !== appState.currentUserId && !appState.blockedUserIds.includes(addedMsg.senderId)) {
+              hasNewIncomingMessage = true;
+            }
+          }
+        });
+
         snap.forEach(d => {
           const m = d.data();
           if (!m.chatId) return;
           if (!grouped[m.chatId]) grouped[m.chatId] = [];
           grouped[m.chatId].push(m);
         });
+
         Object.keys(grouped).forEach(cid => {
           grouped[cid].sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
           appState.messages[cid] = grouped[cid];
         });
+        isInitialMsgSnapshot = false;
         saveLocalState();
 
+        if (hasNewIncomingMessage) {
+          playIncomingNotificationSound();
+        }
+
         if (appState.currentUserId) {
+          if (appState.activeChatId && appState.activeNav === 'chat') {
+            markChatMessagesAsRead(appState.activeChatId);
+          }
           renderSidebar(appState.activeNav === 'contacts' ? 'contacts' : 'chat');
           if (appState.activeNav === 'home') renderHomeView();
           renderActiveChat();
@@ -1648,6 +1815,76 @@
         }
       }
     }
+
+    /* ==========================================================================
+       IMAGE COMPRESSION HELPER (Prevents Firestore 1MB Limit Failures on Photos)
+       ========================================================================== */
+    function compressImageDataUrl(dataUrl, maxDim = 800, quality = 0.72) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+    /* ==========================================================================
+       INCOMING MESSAGE NOTIFICATION SOUND (Web Audio API Teams-style Chime)
+       ========================================================================== */
+    window.playIncomingNotificationSound = function(forcePlay = false) {
+      if (!forcePlay && appState.settings.soundEnabled === false) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+
+        const playTone = (freq, startOffset, duration) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + startOffset);
+          gain.gain.setValueAtTime(0.001, now + startOffset);
+          gain.gain.exponentialRampToValueAtTime(0.14, now + startOffset + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + startOffset);
+          osc.stop(now + startOffset + duration);
+        };
+
+        // Two-note pleasant Teams notification chime (E5 -> B5)
+        playTone(659.25, 0, 0.16);
+        playTone(987.77, 0.11, 0.26);
+      } catch (e) {}
+    };
+
+    window.toggleNotificationSound = function() {
+      appState.settings.soundEnabled = appState.settings.soundEnabled === false ? true : false;
+      saveLocalState();
+      renderSettingsView();
+      if (appState.settings.soundEnabled) {
+        playIncomingNotificationSound(true);
+      }
+    };
 
     /* ==========================================================================
        AUTHENTICATION & PASSWORD MANAGEMENT
@@ -1779,8 +2016,8 @@
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = ev => {
-        regUploadedData = ev.target.result;
+      reader.onload = async ev => {
+        regUploadedData = await compressImageDataUrl(ev.target.result, 256, 0.78);
         updateAuthRegAvatarPreview();
       };
       reader.readAsDataURL(file);
@@ -2111,7 +2348,25 @@
 
       renderSidebar('chat');
       renderActiveChat();
+      markChatMessagesAsRead(chatId);
     };
+
+    async function markChatMessagesAsRead(chatId) {
+      if (!chatId || !appState.currentUserId) return;
+      const msgs = appState.messages[chatId] || [];
+      let changed = false;
+      for (const m of msgs) {
+        if (m.senderId !== appState.currentUserId) {
+          if (!Array.isArray(m.readBy)) m.readBy = [];
+          if (!m.readBy.includes(appState.currentUserId)) {
+            m.readBy.push(appState.currentUserId);
+            changed = true;
+            await syncMessageToCloud(m);
+          }
+        }
+      }
+      if (changed) saveLocalState();
+    }
 
     window.mobileBackToList = function() {
       const leftSidebar = document.getElementById('leftSidebar');
@@ -2225,6 +2480,10 @@
         const partner = getChatPartner(chat);
         const title = getChatDisplayTitle(chat);
         const isBlocked = partner && appState.blockedUserIds.includes(partner.id);
+        const unreadCount = msgs.filter(m =>
+          m.senderId !== appState.currentUserId &&
+          (!Array.isArray(m.readBy) || !m.readBy.includes(appState.currentUserId))
+        ).length;
 
         let previewText = 'Start a conversation...';
         if (lastMsg) {
@@ -2247,11 +2506,12 @@
             </div>
             <div class="flex-1 min-w-0">
               <div class="flex items-center justify-between gap-1">
-                <span class="font-semibold text-sm truncate ${isActive ? 'text-accent' : ''}">${escapeHtml(title)}</span>
-                <span class="text-[10px] text-gray-400 shrink-0">${timeLabel}</span>
+                <span class="${unreadCount > 0 ? 'font-bold text-gray-900 dark:text-white' : 'font-semibold'} text-sm truncate ${isActive ? 'text-accent' : ''}">${escapeHtml(title)}</span>
+                <span class="text-[10px] ${unreadCount > 0 ? 'text-accent font-bold' : 'text-gray-400'} shrink-0">${timeLabel}</span>
               </div>
               <div class="flex items-center justify-between gap-1 mt-0.5">
-                <p class="text-xs text-gray-500 dark:text-gray-400 truncate">${escapeHtml(previewText)}</p>
+                <p class="text-xs ${unreadCount > 0 ? 'font-semibold text-gray-800 dark:text-gray-100' : 'text-gray-500 dark:text-gray-400'} truncate">${escapeHtml(previewText)}</p>
+                ${unreadCount > 0 ? `<span class="min-w-[18px] h-[18px] px-1 rounded-full bg-accent text-white text-[10px] font-bold flex items-center justify-center shrink-0">${unreadCount}</span>` : ''}
                 ${isBlocked ? '<span class="text-[9px] px-1.5 rounded bg-rose-100 text-rose-600 dark:bg-rose-900/40 dark:text-rose-300 font-semibold shrink-0">Blocked</span>' : ''}
               </div>
             </div>
@@ -2436,12 +2696,20 @@
             </div>
           </a>`;
       } else if (msg.type === 'gif') {
-        bodyHtml = `
-          <div style="background:${msg.gifBg || 'linear-gradient(135deg,#6366F1,#EC4899)'}" class="w-44 sm:w-52 h-28 rounded-xl p-3 flex flex-col items-center justify-center text-white relative overflow-hidden">
-            <span class="absolute top-1.5 left-2 text-[9px] font-bold bg-black/30 px-1.5 rounded">GIF</span>
-            <span class="text-3xl mb-1">${msg.gifEmoji || '🎉'}</span>
-            <span class="text-xs font-extrabold tracking-wide text-center">${escapeHtml(msg.gifCaption || '')}</span>
-          </div>`;
+        if (msg.gifUrl) {
+          bodyHtml = `
+            <div class="relative rounded-xl overflow-hidden max-w-[220px]">
+              <span class="absolute top-1.5 left-1.5 text-[9px] font-bold bg-black/50 text-white px-1.5 rounded">GIF</span>
+              <img src="${escapeHtml(msg.gifUrl)}" alt="GIF" class="w-full max-h-48 object-cover rounded-xl" />
+            </div>`;
+        } else {
+          bodyHtml = `
+            <div style="background:${msg.gifBg || 'linear-gradient(135deg,#6366F1,#EC4899)'}" class="w-44 sm:w-52 h-28 rounded-xl p-3 flex flex-col items-center justify-center text-white relative overflow-hidden">
+              <span class="absolute top-1.5 left-2 text-[9px] font-bold bg-black/30 px-1.5 rounded">GIF</span>
+              <span class="text-3xl mb-1">${msg.gifEmoji || '🎉'}</span>
+              <span class="text-xs font-extrabold tracking-wide text-center">${escapeHtml(msg.gifCaption || '')}</span>
+            </div>`;
+        }
       } else if (msg.type === 'sticker') {
         if (msg.stickerDataUrl) {
           bodyHtml = `<img src="${msg.stickerDataUrl}" alt="Sticker" class="w-28 h-28 sm:w-32 sm:h-32 object-contain" />`;
@@ -2454,42 +2722,75 @@
         }
       } else if (msg.type === 'voice') {
         const audioId = `aud_${msg.id}`;
-        const bars = Array.from({ length: 16 }, (_, idx) => {
-          const h = 8 + ((idx * 7) % 14);
-          return `<span style="height:${h}px" class="w-1 rounded-full ${isMe ? 'bg-white' : 'bg-accent'} opacity-45 transition-opacity"></span>`;
-        }).join('');
         bodyHtml = `
-          <div class="flex items-center gap-2.5 min-w-[180px] sm:min-w-[220px]">
-            <audio id="${audioId}" src="${msg.content}" preload="metadata" ontimeupdate="onVoiceTimeUpdate('${audioId}')" onended="onVoiceEnded('${audioId}')"></audio>
-            <button type="button" onclick="togglePlayVoice('${audioId}', this)" class="w-8 h-8 rounded-full ${isMe ? 'bg-white text-accent' : 'bg-accent text-white'} flex items-center justify-center shrink-0 shadow-xs">
+          <div class="flex items-center gap-2.5 min-w-[180px] sm:min-w-[210px] py-0.5">
+            <audio id="${audioId}" src="${msg.content}" ontimeupdate="onVoiceTimeUpdate('${audioId}')" onended="onVoiceEnded('${audioId}')" class="hidden"></audio>
+            <button type="button" onclick="togglePlayVoice('${audioId}', this)" class="w-8 h-8 rounded-full ${isMe ? 'bg-white text-accent' : 'bg-accent text-white'} flex items-center justify-center shrink-0 shadow-xs transition">
               <i class="fa-solid fa-play text-xs ml-0.5"></i>
             </button>
-            <div id="bars_${audioId}" class="flex items-center gap-0.5 flex-1 h-6">${bars}</div>
+            <div id="bars_${audioId}" class="flex-1 flex items-center gap-0.5 h-6">
+              ${[35, 65, 90, 50, 80, 100, 60, 40, 75, 95, 55, 45, 70, 85, 50, 35].map((h, idx) => `
+                <span style="height:${h}%" class="flex-1 rounded-full ${isMe ? 'bg-white' : 'bg-accent'} opacity-45 transition-opacity"></span>
+              `).join('')}
+            </div>
             <span id="time_${audioId}" class="text-[10px] font-mono opacity-85 shrink-0">${escapeHtml(msg.duration || '0:03')}</span>
           </div>`;
       } else if (msg.type === 'music') {
         const thumb = msg.thumbUrl || (msg.videoId ? `https://img.youtube.com/vi/${msg.videoId}/default.jpg` : 'https://placehold.co/64x48/e11d48/ffffff?text=Music');
+        const safeVid = escapeHtml(msg.videoId || '');
+        const safePrev = escapeHtml(msg.previewUrl || '');
+        const safeTitle = escapeHtml(msg.musicTitle || 'Song');
+        const safeArtist = escapeHtml(msg.musicArtist || 'Artist');
+        const safeThumb = escapeHtml(thumb);
         bodyHtml = `
-          <div class="flex items-center gap-2.5 p-2 rounded-xl ${isMe ? 'bg-black/20' : 'bg-gray-100 dark:bg-[#1E1E1E]'} min-w-[200px] max-w-xs">
-            <img src="${escapeHtml(thumb)}" onerror="this.src='https://placehold.co/64x48/e11d48/ffffff?text=YT'" alt="Song" class="w-11 h-11 rounded-lg object-cover shrink-0 bg-black" />
+          <div class="flex items-center gap-2.5 p-2 rounded-xl ${isMe ? 'bg-white/15' : 'bg-gray-100 dark:bg-[#1E1E1E]'} min-w-[200px] sm:min-w-[230px]">
+            <img src="${safeThumb}" onerror="this.src='https://placehold.co/64x48/e11d48/ffffff?text=YT'" alt="Song" class="w-11 h-11 rounded-lg object-cover shrink-0 bg-black" />
             <div class="min-w-0 flex-1">
-              <div class="text-xs font-bold truncate">${escapeHtml(msg.musicTitle || 'Shared Track')}</div>
-              <div class="text-[10px] opacity-80 truncate">${escapeHtml(msg.musicArtist || 'YouTube Music')}</div>
+              <div class="text-xs font-bold truncate">${safeTitle}</div>
+              <div class="text-[10px] opacity-80 truncate">${safeArtist}</div>
+              <button type="button" onclick="playYouTubeTrack('${safeVid}', '${safeTitle}', '${safeArtist}', '${safePrev}', '${safeThumb}')" class="mt-1 px-2.5 py-0.5 rounded-full ${isMe ? 'bg-white text-rose-600' : 'bg-rose-600 text-white'} text-[10px] font-bold inline-flex items-center gap-1 shadow-xs">
+                <i class="fa-solid fa-play text-[8px]"></i> Listen Now
+              </button>
             </div>
-            <button type="button" onclick="playYouTubeTrack('${escapeHtml(msg.videoId || '')}', '${escapeHtml(msg.musicTitle || '')}', '${escapeHtml(msg.musicArtist || '')}', '${escapeHtml(msg.previewUrl || '')}', '${escapeHtml(thumb)}')" class="w-8 h-8 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center shrink-0 shadow-xs transition" title="Play in Background">
-              <i class="fa-solid fa-play text-xs ml-0.5"></i>
-            </button>
           </div>`;
       }
 
-      // Quick Reaction Bar
+      // Quoted Reply Header inside Bubble
+      let replyQuoteHtml = '';
+      if (msg.replyTo) {
+        replyQuoteHtml = `
+          <div class="mb-1.5 pl-2.5 py-1 pr-2 rounded-lg border-l-2 ${isMe ? 'bg-black/15 border-white/80 text-white/90' : 'bg-gray-100 dark:bg-[#1E1E1E] border-accent text-gray-600 dark:text-gray-300'} text-[11px]">
+            <div class="font-bold truncate">${escapeHtml(msg.replyTo.senderName || 'User')}</div>
+            <div class="truncate opacity-85">${escapeHtml(msg.replyTo.preview || '')}</div>
+          </div>`;
+      }
+
+      // Quick Reaction + Reply + Edit Bar
       const quickBarHtml = `
         <div class="opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity flex items-center gap-0.5 bg-white dark:bg-[#2F2F2F] border border-gray-200 dark:border-[#404040] rounded-full px-1.5 py-0.5 shadow-sm mb-1">
           ${QUICK_REACTIONS.map(em => `
             <button type="button" onclick="toggleReaction('${chatId}', '${msg.id}', '${em}')" class="w-6 h-6 rounded-full hover:bg-gray-100 dark:hover:bg-[#3E3E3E] flex items-center justify-center text-xs transition transform hover:scale-125">
               ${em}
             </button>`).join('')}
+          <span class="w-[1px] h-3.5 bg-gray-200 dark:bg-[#444] mx-0.5"></span>
+          <button type="button" onclick="startReplyToMessage('${chatId}', '${msg.id}')" title="Reply" class="w-6 h-6 rounded-full hover:bg-gray-100 dark:hover:bg-[#3E3E3E] text-gray-600 dark:text-gray-300 flex items-center justify-center text-[11px]">
+            <i class="fa-solid fa-reply"></i>
+          </button>
+          ${isMe && msg.type === 'text' ? `
+            <button type="button" onclick="startEditMessage('${chatId}', '${msg.id}')" title="Edit Message" class="w-6 h-6 rounded-full hover:bg-gray-100 dark:hover:bg-[#3E3E3E] text-gray-600 dark:text-gray-300 flex items-center justify-center text-[11px]">
+              <i class="fa-solid fa-pen"></i>
+            </button>` : ''}
         </div>`;
+
+      // Read / Unread Receipt Indicator (Microsoft Teams style eye/checkmarks)
+      const readers = Array.isArray(msg.readBy) ? msg.readBy.filter(id => id !== msg.senderId) : [];
+      const receiptHtml = isMe ? (
+        readers.length > 0
+          ? `<span title="Seen by ${readers.map(id => getUserById(id).name).join(', ')}" class="inline-flex items-center gap-0.5 text-accent font-semibold ml-1"><i class="fa-solid fa-eye text-[10px]"></i><span>Seen</span></span>`
+          : `<span title="Sent / Unread" class="inline-flex items-center text-gray-400 ml-1"><i class="fa-solid fa-check text-[10px]"></i></span>`
+      ) : '';
+
+      const editedTagHtml = msg.edited ? `<span class="text-[10px] italic opacity-75 ml-1">(edited)</span>` : '';
 
       // Active Reaction Pills
       const reactionsObj = msg.reactions || {};
@@ -2510,12 +2811,15 @@
         <div class="group flex items-start justify-end gap-2.5">
           <div class="flex flex-col items-end max-w-[82%] sm:max-w-[70%] min-w-0">
             <div class="flex items-center gap-1.5 mb-0.5 text-[11px] text-gray-500 dark:text-gray-400">
+              ${receiptHtml}
               <span>${formatTime(msg.timestamp)}</span>
               <span class="font-semibold text-gray-700 dark:text-gray-200">You</span>
             </div>
             ${quickBarHtml}
             <div class="px-3.5 py-2.5 rounded-2xl rounded-tr-sm bg-accent text-white shadow-xs max-w-full overflow-hidden">
+              ${replyQuoteHtml}
               ${bodyHtml}
+              ${editedTagHtml}
             </div>
             ${reactionsHtml}
           </div>
@@ -2534,7 +2838,9 @@
             </div>
             ${quickBarHtml}
             <div class="px-3.5 py-2.5 rounded-2xl rounded-tl-sm bg-white dark:bg-[#2A2A2A] text-gray-800 dark:text-gray-100 border border-gray-200/80 dark:border-[#383838] shadow-xs max-w-full overflow-hidden">
+              ${replyQuoteHtml}
               ${bodyHtml}
+              ${editedTagHtml}
             </div>
             ${reactionsHtml}
           </div>
@@ -2542,8 +2848,58 @@
     }
 
     /* ==========================================================================
-       MESSAGE SENDING, ATTACHMENTS & REACTIONS
+       MESSAGE SENDING, REPLYING, EDITING, ATTACHMENTS & REACTIONS
        ========================================================================== */
+    let activeReplyMsg = null;
+    let activeEditMsg = null;
+
+    function getMessageSummaryText(msg) {
+      if (!msg) return '';
+      if (msg.type === 'text') return msg.content;
+      if (msg.type === 'image') return '📷 Photo';
+      if (msg.type === 'file') return `📎 ${msg.fileName || 'File'}`;
+      if (msg.type === 'gif') return '🎞️ GIF';
+      if (msg.type === 'sticker') return '✨ Sticker';
+      if (msg.type === 'voice') return '🎤 Voice Message';
+      if (msg.type === 'music') return `🎵 ${msg.musicTitle || 'Song'}`;
+      return 'Message';
+    }
+
+    window.startReplyToMessage = function(chatId, msgId) {
+      const msg = (appState.messages[chatId] || []).find(m => m.id === msgId);
+      if (!msg) return;
+      activeEditMsg = null;
+      const sender = getUserById(msg.senderId);
+      activeReplyMsg = {
+        id: msg.id,
+        senderName: sender.name,
+        preview: getMessageSummaryText(msg)
+      };
+      document.getElementById('composerContextBanner').classList.remove('hidden');
+      document.getElementById('composerContextTitle').textContent = `Replying to ${sender.name}`;
+      document.getElementById('composerContextPreview').textContent = activeReplyMsg.preview;
+      document.getElementById('messageInput').focus();
+    };
+
+    window.startEditMessage = function(chatId, msgId) {
+      const msg = (appState.messages[chatId] || []).find(m => m.id === msgId);
+      if (!msg || msg.type !== 'text') return;
+      activeReplyMsg = null;
+      activeEditMsg = { chatId, msgId };
+      document.getElementById('composerContextBanner').classList.remove('hidden');
+      document.getElementById('composerContextTitle').textContent = 'Editing your message';
+      document.getElementById('composerContextPreview').textContent = msg.content;
+      const input = document.getElementById('messageInput');
+      input.value = msg.content;
+      input.focus();
+    };
+
+    window.cancelComposerContext = function() {
+      activeReplyMsg = null;
+      activeEditMsg = null;
+      document.getElementById('composerContextBanner').classList.add('hidden');
+    };
+
     async function appendMessageToActiveChat(payload) {
       if (!appState.activeChatId) return;
       const chat = appState.chats.find(c => c.id === appState.activeChatId);
@@ -2559,8 +2915,12 @@
         senderId: appState.currentUserId,
         timestamp: Date.now(),
         reactions: {},
+        readBy: [appState.currentUserId],
+        ...(activeReplyMsg ? { replyTo: activeReplyMsg } : {}),
         ...payload
       };
+
+      cancelComposerContext();
 
       if (!appState.messages[appState.activeChatId]) {
         appState.messages[appState.activeChatId] = [];
@@ -2572,12 +2932,29 @@
       await syncMessageToCloud(newMsg);
     }
 
-    window.sendTextMessage = function() {
+    window.sendTextMessage = async function() {
       const input = document.getElementById('messageInput');
       const text = input.value.trim();
       if (!text) return;
       input.value = '';
       input.style.height = 'auto';
+
+      if (activeEditMsg) {
+        const { chatId, msgId } = activeEditMsg;
+        const msg = (appState.messages[chatId] || []).find(m => m.id === msgId);
+        cancelComposerContext();
+        if (msg) {
+          msg.content = text;
+          msg.edited = true;
+          saveLocalState();
+          renderActiveChat();
+          renderSidebar('chat');
+          await syncMessageToCloud(msg);
+          showToast('Message updated');
+        }
+        return;
+      }
+
       appendMessageToActiveChat({ type: 'text', content: text });
     };
 
@@ -2603,10 +2980,12 @@
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = e => {
-        appendMessageToActiveChat({
+      reader.onload = async e => {
+        // Compress image so it always stays under Firestore's 1MB limit and syncs reliably across all devices
+        const compressedDataUrl = await compressImageDataUrl(e.target.result, 900, 0.75);
+        await appendMessageToActiveChat({
           type: 'image',
-          content: e.target.result,
+          content: compressedDataUrl,
           caption: file.name
         });
         showToast('Picture sent!');
@@ -2618,12 +2997,17 @@
     window.handleFileUpload = function(event) {
       const file = event.target.files[0];
       if (!file) return;
+      if (file.size > 750 * 1024) {
+        showToast('Please select a file under 750 KB for real-time cloud sync.', 'error');
+        event.target.value = '';
+        return;
+      }
       const sizeKb = file.size < 1024 * 1024
         ? `${Math.max(1, Math.round(file.size / 1024))} KB`
         : `${(file.size / (1024 * 1024)).toFixed(1)} MB`;
       const reader = new FileReader();
-      reader.onload = e => {
-        appendMessageToActiveChat({
+      reader.onload = async e => {
+        await appendMessageToActiveChat({
           type: 'file',
           content: e.target.result,
           fileName: file.name,
@@ -2994,15 +3378,63 @@
       input.focus();
     };
 
+    let webGifResults = [];
+
+    window.searchWebGifs = async function() {
+      const q = (document.getElementById('gifSearchInput').value || '').trim();
+      const grid = document.getElementById('gifGrid');
+      if (!q) {
+        webGifResults = [];
+        renderGifGrid();
+        return;
+      }
+
+      grid.innerHTML = `<div class="col-span-full text-center text-xs text-gray-500 py-5"><i class="fa-solid fa-circle-notch fa-spin text-accent mr-1.5"></i>Searching web GIFs for "${escapeHtml(q)}"...</div>`;
+
+      try {
+        // Tenor public API v1 search (CORS-enabled for web browsers)
+        const resp = await fetch(`https://g.tenor.com/v1/search?q=${encodeURIComponent(q)}&key=LIVDSRZULELA&limit=12&media_filter=minimal`);
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data && Array.isArray(data.results) && data.results.length > 0) {
+            webGifResults = data.results.map(item => {
+              const media = item.media?.[0]?.tinygif || item.media?.[0]?.gif;
+              return {
+                id: 'webgif_' + item.id,
+                url: media?.url || '',
+                title: item.content_description || q
+              };
+            }).filter(g => g.url);
+            renderGifGrid();
+            return;
+          }
+        }
+      } catch (e) {}
+
+      // Fallback to local filter if network blocks Tenor
+      webGifResults = [];
+      renderGifGrid();
+    };
+
     function renderGifGrid() {
       const q = (document.getElementById('gifSearchInput').value || '').trim().toLowerCase();
+      const grid = document.getElementById('gifGrid');
+
+      if (webGifResults.length > 0) {
+        grid.innerHTML = webGifResults.map(g => `
+          <button type="button" onclick="sendWebGifMessage('${escapeHtml(g.url)}')" class="h-24 rounded-xl overflow-hidden relative bg-black/5 hover:scale-[1.02] transition shadow-xs">
+            <img src="${escapeHtml(g.url)}" alt="${escapeHtml(g.title)}" loading="lazy" class="w-full h-full object-cover" />
+            <span class="absolute bottom-1 left-1 text-[8px] font-bold bg-black/60 text-white px-1 rounded">GIF</span>
+          </button>`).join('');
+        return;
+      }
+
       const filtered = BUILTIN_GIFS.filter(g =>
         !q || g.title.toLowerCase().includes(q) || g.tags.toLowerCase().includes(q) || g.caption.toLowerCase().includes(q)
       );
 
-      const grid = document.getElementById('gifGrid');
       if (filtered.length === 0) {
-        grid.innerHTML = `<div class="col-span-full text-center text-xs text-gray-500 py-4">No GIFs found for "${escapeHtml(q)}"</div>`;
+        grid.innerHTML = `<div class="col-span-full text-center text-xs text-gray-500 py-4">Press Enter or click Search to search online GIFs for "${escapeHtml(q)}"</div>`;
         return;
       }
 
@@ -3013,6 +3445,15 @@
           <span class="text-[9px] sm:text-[10px] font-extrabold tracking-wide">${escapeHtml(g.caption)}</span>
         </button>`).join('');
     }
+
+    window.sendWebGifMessage = function(gifUrl) {
+      if (!gifUrl) return;
+      appendMessageToActiveChat({
+        type: 'gif',
+        gifUrl
+      });
+      closeRichPicker();
+    };
 
     window.sendGifMessage = function(gifId) {
       const g = BUILTIN_GIFS.find(item => item.id === gifId);
@@ -3425,8 +3866,8 @@
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = e => {
-        builderUploadedDataUrl = e.target.result;
+      reader.onload = async e => {
+        builderUploadedDataUrl = await compressImageDataUrl(e.target.result, 256, 0.78);
         updateAvatarBuilderPreview();
       };
       reader.readAsDataURL(file);
@@ -3563,6 +4004,123 @@
     }
 
     /* ==========================================================================
+       EDIT PROFILE / CHANGE PROFILE PICTURE & DELETE ACCOUNT
+       ========================================================================== */
+    let editAvMode = 'initials';
+    let editAvColor = AVATAR_COLORS[0];
+    let editPresetId = PRESET_AVATARS[0].id;
+    let editUploadedData = null;
+
+    window.openEditProfileModal = function() {
+      const me = getCurrentUser();
+      document.getElementById('editProfileNameInput').value = me.name || '';
+      document.getElementById('editProfileRoleInput').value = me.role || '';
+      editAvMode = me.avatarType || 'initials';
+      editAvColor = me.avatarColor || AVATAR_COLORS[0];
+      editPresetId = me.avatarType === 'preset' ? me.avatarData : PRESET_AVATARS[0].id;
+      editUploadedData = me.avatarType === 'upload' ? me.avatarData : null;
+
+      document.getElementById('editAvatarColorSwatches').innerHTML = AVATAR_COLORS.map(c => `
+        <button type="button" onclick="selectEditColor('${c}')" style="background:${c}" class="w-6 h-6 rounded-full ring-2 ring-offset-1 ${c === editAvColor ? 'ring-gray-500' : 'ring-transparent'}"></button>
+      `).join('');
+
+      document.getElementById('editAvPresetPanel').innerHTML = PRESET_AVATARS.map(p => `
+        <button type="button" onclick="selectEditPreset('${p.id}')" style="background:${p.bg}" class="h-11 rounded-xl flex items-center justify-center text-xl border-2 ${p.id === editPresetId ? 'border-accent' : 'border-transparent'}">
+          ${p.emoji}
+        </button>`).join('');
+
+      setEditAvatarMode(editAvMode);
+      updateEditProfilePreview();
+      document.getElementById('editProfileModal').classList.remove('hidden');
+    };
+
+    window.setEditAvatarMode = function(mode) {
+      editAvMode = mode;
+      document.getElementById('editAvInitialsPanel').classList.toggle('hidden', mode !== 'initials');
+      document.getElementById('editAvPresetPanel').classList.toggle('hidden', mode !== 'preset');
+      document.getElementById('editAvUploadPanel').classList.toggle('hidden', mode !== 'upload');
+
+      ['initials', 'preset', 'upload'].forEach(m => {
+        const btn = document.getElementById('editAvMode' + m.charAt(0).toUpperCase() + m.slice(1));
+        const active = m === mode;
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('dark:bg-[#2C2C2C]', active);
+        btn.classList.toggle('shadow-xs', active);
+        btn.classList.toggle('text-gray-500', !active);
+      });
+      updateEditProfilePreview();
+    };
+
+    window.selectEditColor = function(c) { editAvColor = c; updateEditProfilePreview(); };
+    window.selectEditPreset = function(id) { editPresetId = id; updateEditProfilePreview(); };
+    window.handleEditAvatarFileUpload = function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async ev => {
+        editUploadedData = await compressImageDataUrl(ev.target.result, 256, 0.78);
+        updateEditProfilePreview();
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.updateEditProfilePreview = function() {
+      const name = document.getElementById('editProfileNameInput').value.trim() || 'User';
+      const preview = {
+        name,
+        avatarType: editAvMode,
+        avatarColor: editAvColor,
+        avatarData: editAvMode === 'preset' ? editPresetId : editUploadedData
+      };
+      document.getElementById('editProfileAvatarPreview').innerHTML = renderAvatarHTML(preview, 'w-20 h-20 text-2xl');
+    };
+
+    window.saveEditedProfile = async function() {
+      const me = getCurrentUser();
+      const newName = document.getElementById('editProfileNameInput').value.trim();
+      const newRole = document.getElementById('editProfileRoleInput').value.trim();
+      if (!newName) {
+        showToast('Display Name cannot be empty.', 'error');
+        return;
+      }
+      me.name = newName;
+      me.role = newRole || 'Team Member';
+      me.avatarType = editAvMode;
+      me.avatarColor = editAvColor;
+      me.avatarData = editAvMode === 'preset' ? editPresetId : editUploadedData;
+
+      saveLocalState();
+      await syncUserToCloud(me);
+      closeModal('editProfileModal');
+      updateHeaderCurrentUser();
+      renderSettingsView();
+      renderSidebar(appState.activeNav === 'contacts' ? 'contacts' : 'chat');
+      renderActiveChat();
+      showToast('Profile updated!');
+    };
+
+    window.confirmDeleteCurrentAccount = function() {
+      const me = getCurrentUser();
+      openConfirmDialog(
+        'Delete Your Account?',
+        `Permanently remove "${me.name}" (@${me.username}) from the directory?`,
+        async () => {
+          const deletedId = me.id;
+          appState.users = appState.users.filter(u => u.id !== deletedId);
+          if (db && firebaseUser) {
+            try {
+              await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'teams_users', deletedId));
+            } catch (e) {}
+          }
+          appState.currentUserId = null;
+          saveLocalState();
+          showToast('Account deleted.');
+          showAuthScreen();
+        }
+      );
+    };
+
+    /* ==========================================================================
        GROUP CREATION
        ========================================================================== */
     let selectedGroupIcon = '🚀';
@@ -3682,6 +4240,15 @@
           </button>`;
       }).join('');
 
+      const soundBtn = document.getElementById('soundToggleBtn');
+      if (soundBtn) {
+        const isOn = appState.settings.soundEnabled !== false;
+        soundBtn.textContent = isOn ? 'Enabled' : 'Muted';
+        soundBtn.className = isOn
+          ? 'px-3 py-1.5 rounded-lg bg-accent text-white text-xs font-semibold transition'
+          : 'px-3 py-1.5 rounded-lg bg-gray-200 dark:bg-[#323232] text-gray-600 dark:text-gray-300 text-xs font-semibold transition';
+      }
+
       const blockedContainer = document.getElementById('settingsBlockedList');
       const otherUsers = appState.users.filter(u => u.id !== appState.currentUserId);
       blockedContainer.innerHTML = otherUsers.map(u => {
@@ -3737,6 +4304,36 @@
           renderActiveChat();
           renderSidebar('chat');
           showToast('Chat messages cleared.');
+        }
+      );
+    };
+
+    window.confirmDeleteSingleChat = function() {
+      const chat = appState.chats.find(c => c.id === appState.activeChatId);
+      if (!chat) return;
+      if (chat.isPublicLobby) {
+        showToast('The Global Teams Lobby cannot be deleted — use Clear Messages instead.', 'error');
+        return;
+      }
+      openConfirmDialog(
+        'Delete Entire Conversation?',
+        `Remove "${getChatDisplayTitle(chat)}" and all its messages?`,
+        async () => {
+          const targetId = chat.id;
+          await deleteCloudMessagesForChat(targetId);
+          if (db && firebaseUser) {
+            try {
+              await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'teams_chats', targetId));
+            } catch (e) {}
+          }
+          appState.chats = appState.chats.filter(c => c.id !== targetId);
+          delete appState.messages[targetId];
+          const nextChat = appState.chats.find(c => c.isPublicLobby || (c.participantIds && c.participantIds.includes(appState.currentUserId)));
+          appState.activeChatId = nextChat ? nextChat.id : null;
+          saveLocalState();
+          renderSidebar('chat');
+          renderActiveChat();
+          showToast('Conversation deleted.');
         }
       );
     };
