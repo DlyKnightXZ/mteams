@@ -1,0 +1,26 @@
+{
+  "name": "Microsoft Teams — Collaborative Chat",
+  "short_name": "Teams Chat",
+  "description": "Real-time collaborative messaging, voice notes, view-once media, and 6-user Listen Party.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1F1F1F",
+  "theme_color": "#5B5FC7",
+  "categories": ["social", "communication", "productivity"],
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%235B5FC7'/%3E%3Ctext x='96' y='132' font-family='Arial,sans-serif' font-size='112' font-weight='bold' fill='white' text-anchor='middle'%3ET%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%235B5FC7'/%3E%3Ctext x='256' y='352' font-family='Arial,sans-serif' font-size='300' font-weight='bold' fill='white' text-anchor='middle'%3ET%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
