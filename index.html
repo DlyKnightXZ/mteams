@@ -7,6 +7,15 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="./manifest.json" />
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function (err) {
+          console.warn('SW registration failed:', err);
+        });
+      });
+    }
+  </script>
   <title>Microsoft Teams — Collaborative Chat</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -610,6 +619,22 @@
             <div id="gifResultsGrid" class="grid grid-cols-2 gap-1.5 max-h-56 overflow-y-auto"></div>
           </div>
 
+          <!-- Custom Sticker Tray & Sticker Studio Popover -->
+          <div id="stickerPopover" onclick="event.stopPropagation()" class="hidden absolute bottom-full left-2.5 right-2.5 sm:right-auto sm:left-16 sm:w-80 mb-2 bg-white dark:bg-[#292929] border border-gray-200 dark:border-[#3D3D3D] rounded-2xl fluent-shadow p-3 z-50 animate-pop">
+            <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-gray-100 dark:border-[#363636]">
+              <span class="text-xs font-bold text-gray-700 dark:text-gray-200"><i class="fa-solid fa-note-sticky text-accent mr-1"></i> Custom Stickers</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="openStickerCreatorModal()" class="px-2 py-0.5 rounded-lg bg-accent hover:bg-accent-hover text-white text-[11px] font-semibold transition">
+                  + Create Sticker
+                </button>
+                <button type="button" onclick="closeStickerPicker()" class="text-gray-400 hover:text-gray-700 dark:hover:text-white text-xs px-1.5 py-0.5 rounded-md">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
+            </div>
+            <div id="stickerPackGrid" class="grid grid-cols-3 gap-2 max-h-56 overflow-y-auto p-0.5"></div>
+          </div>
+
           <!-- View-Once Pending Photo Banner -->
           <div id="viewOnceBanner" class="hidden mb-2 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-between gap-2 text-xs">
             <div class="flex items-center gap-2 text-amber-800 dark:text-amber-300 font-semibold min-w-0">
@@ -658,6 +683,9 @@
                 </button>
                 <button type="button" id="gifTriggerBtn" onclick="toggleGifPicker(event)" title="Send Animated GIF" class="px-2 py-1.5 rounded-lg hover:bg-gray-200/70 dark:hover:bg-[#353535] text-gray-600 dark:text-gray-300 text-xs font-bold shrink-0 transition">
                   GIF
+                </button>
+                <button type="button" id="stickerTriggerBtn" onclick="toggleStickerPicker(event)" title="Create & Send Stickers" class="p-2 rounded-lg hover:bg-gray-200/70 dark:hover:bg-[#353535] text-gray-600 dark:text-gray-300 text-sm shrink-0 transition">
+                  <i class="fa-solid fa-note-sticky pointer-events-none"></i>
                 </button>
                 <button type="button" onclick="triggerImageUpload(false)" title="Send Picture" class="p-2 rounded-lg hover:bg-gray-200/70 dark:hover:bg-[#353535] text-gray-600 dark:text-gray-300 text-sm shrink-0 transition">
                   <i class="fa-regular fa-image"></i>
@@ -1368,6 +1396,69 @@
     </div>
   </div>
 
+  <!-- =====================================================================
+       MODAL 12: CUSTOM STICKER CREATOR STUDIO
+       ===================================================================== -->
+  <div id="stickerCreatorModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white dark:bg-[#242424] w-full max-w-sm rounded-2xl border border-gray-200 dark:border-[#383838] fluent-shadow overflow-hidden animate-pop">
+      <div class="px-5 py-3.5 border-b border-gray-200 dark:border-[#333] flex items-center justify-between">
+        <h3 class="font-bold text-base"><i class="fa-solid fa-wand-magic-sparkles text-accent mr-1.5"></i> Create Custom Sticker</h3>
+        <button type="button" onclick="closeModal('stickerCreatorModal')" class="text-gray-400 hover:text-gray-600 p-1"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-4 space-y-3.5">
+        <!-- Live Canvas Preview -->
+        <div class="flex flex-col items-center justify-center p-3 rounded-2xl bg-gray-100 dark:bg-[#1A1A1A] border border-dashed border-gray-300 dark:border-[#3A3A3A]">
+          <canvas id="stickerPreviewCanvas" width="220" height="220" class="w-40 h-40 object-contain drop-shadow-md"></canvas>
+          <span class="text-[10px] text-gray-400 mt-1">Die-cut white outline & transparent PNG export</span>
+        </div>
+
+        <!-- Source Controls: Upload Image or Pick Emoji -->
+        <div class="flex items-center gap-2">
+          <label class="flex-1 py-2 px-3 rounded-xl bg-accent-soft text-accent hover:bg-accent hover:text-white text-xs font-semibold text-center cursor-pointer transition">
+            <i class="fa-solid fa-image mr-1"></i> Upload Photo
+            <input type="file" accept="image/*" class="hidden" onchange="handleStickerSourceImageUpload(event)" />
+          </label>
+          <button type="button" onclick="clearStickerSourceImage()" class="px-3 py-2 rounded-xl border border-gray-200 dark:border-[#3A3A3A] text-xs font-semibold hover:bg-gray-100 dark:hover:bg-[#303030] transition">
+            Use Emoji
+          </button>
+        </div>
+
+        <!-- Quick Emoji Base Selector -->
+        <div id="stickerEmojiBaseRow" class="emoji-font flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+        <!-- Shape & Caption -->
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-semibold mb-1">Sticker Shape</label>
+            <select id="stickerShapeSelect" onchange="renderStickerCanvasPreview()" class="w-full px-2.5 py-1.5 rounded-xl bg-gray-50 dark:bg-[#1B1B1B] border border-gray-200 dark:border-[#383838] text-xs outline-none focus:border-accent">
+              <option value="circle">Circle Badge</option>
+              <option value="rounded">Rounded Square</option>
+              <option value="starburst">Starburst Pop</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold mb-1">Bg Tint</label>
+            <input id="stickerBgColorInput" type="color" value="#5B5FC7" onchange="renderStickerCanvasPreview()" class="w-full h-8 rounded-xl cursor-pointer bg-transparent border border-gray-200 dark:border-[#383838]" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold mb-1">Sticker Caption (Optional)</label>
+          <input id="stickerCaptionInput" type="text" maxlength="18" placeholder="e.g. ON MY WAY!, LOL, GG" oninput="renderStickerCanvasPreview()" class="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-[#1B1B1B] border border-gray-200 dark:border-[#383838] text-xs outline-none focus:border-accent" />
+        </div>
+
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="saveCreatedSticker(false)" class="flex-1 py-2 rounded-xl border border-accent text-accent hover:bg-accent-soft text-xs font-semibold transition">
+            Save to Pack
+          </button>
+          <button type="button" onclick="saveCreatedSticker(true)" class="flex-1 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold shadow-sm transition">
+            Save & Send
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toastBanner" class="hidden fixed bottom-16 sm:bottom-5 right-3 sm:right-5 z-50 bg-[#242424] dark:bg-white text-white dark:text-[#1F1F1F] px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 animate-pop max-w-[90vw]">
     <i class="fa-solid fa-circle-check text-emerald-400 dark:text-emerald-600 shrink-0"></i>
@@ -1545,6 +1636,12 @@
     let activeAudioEl = null;
     let activeAudioMsgId = null;
 
+    // Custom Sticker Studio State
+    let stickerStudioState = {
+      emoji: '🚀',
+      imageObj: null
+    };
+
     // =========================================================================
     // PERSISTENCE & DEFAULT DATA (Privacy-First: Empty Public Directory by Default)
     // =========================================================================
@@ -1558,6 +1655,7 @@
         pinnedConvIds: [],
         archivedConvIds: [],
         contactSounds: {},
+        customStickers: [],
         playlists: [
           {
             id: 'pl_focus',
@@ -1598,6 +1696,7 @@
         if (!Array.isArray(merged.pinnedConvIds)) merged.pinnedConvIds = [];
         if (!Array.isArray(merged.archivedConvIds)) merged.archivedConvIds = [];
         if (!merged.contactSounds || typeof merged.contactSounds !== 'object') merged.contactSounds = {};
+        if (!Array.isArray(merged.customStickers)) merged.customStickers = [];
         if (!Array.isArray(merged.playlists)) merged.playlists = def.playlists;
 
         const savedSessionUser = localStorage.getItem('ms_teams_logged_in_user_id');
@@ -1622,7 +1721,29 @@
         }
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
-        showToast('Local cache warning: media item too large');
+        // Fallback: strip heavy inline base64 media from localStorage snapshot (Firestore retains cloud copies)
+        try {
+          const slimMessages = {};
+          Object.entries(state.messages || {}).forEach(([cid, list]) => {
+            slimMessages[cid] = (list || []).slice(-35).map(m => {
+              if (m && m.dataUrl && m.dataUrl.length > 4000) {
+                return { ...m, dataUrl: '' };
+              }
+              return m;
+            });
+          });
+          const slimState = {
+            ...state,
+            messages: slimMessages,
+            settings: {
+              ...state.settings,
+              customChatBgImage: (state.settings.customChatBgImage || '').length > 200000 ? '' : state.settings.customChatBgImage
+            }
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(slimState));
+        } catch (fallbackErr) {
+          console.warn('Local cache compacted:', fallbackErr);
+        }
       }
     }
 
@@ -2045,6 +2166,7 @@
       const isHidden = menu.classList.contains('hidden');
       closeEmojiPicker();
       closeGifPicker();
+      closeStickerPicker();
       if (isHidden) {
         const me = getCurrentUser();
         if (me) {
@@ -3503,6 +3625,7 @@
       activeNav = nav;
       closeEmojiPicker();
       closeGifPicker();
+      closeStickerPicker();
 
       document.getElementById('viewHome').classList.toggle('hidden', nav !== 'home');
       document.getElementById('viewSettings').classList.toggle('hidden', nav !== 'settings');
@@ -3714,6 +3837,7 @@
       if (!msg) return '';
       if (msg.type === 'text') return msg.content;
       if (msg.type === 'gif') return '🎞️ Sent a GIF';
+      if (msg.type === 'sticker') return '🏷️ Sent a sticker';
       if (msg.type === 'image') return msg.viewOnce ? (msg.expired ? '💣 View-once photo expired' : '1️⃣ View-once photo') : '📷 Sent a photo';
       if (msg.type === 'file') return `📎 ${msg.fileName || 'Attachment'}`;
       if (msg.type === 'voice') return `🎤 Voice message (${msg.duration || '0:03'})`;
@@ -4054,6 +4178,12 @@
       if (msg.type === 'text') {
         const isOnlyEmoji = /^[\p{Emoji}\s]{1,8}$/u.test(msg.content.trim()) && !/[0-9a-zA-Z]/.test(msg.content);
         bodyHtml = `<p class="chat-message-text ${isOnlyEmoji ? 'emoji-font text-3xl leading-snug' : 'text-sm leading-relaxed'} whitespace-pre-wrap">${escapeHtml(msg.content)}</p>`;
+      } else if (msg.type === 'sticker') {
+        bodyHtml = `
+          <div class="py-0.5 flex flex-col items-center">
+            <img src="${msg.stickerUrl}" alt="${escapeHtml(msg.caption || 'Sticker')}" class="w-32 h-32 sm:w-36 sm:h-36 object-contain drop-shadow-md select-none" />
+          </div>
+        `;
       } else if (msg.type === 'gif') {
         bodyHtml = `
           <div class="space-y-1 max-w-full">
@@ -4147,6 +4277,11 @@
         ? `<span class="ml-1 ${readCount > 0 ? 'text-accent font-bold' : 'text-gray-400'}" title="${readCount > 0 ? 'Seen' : 'Delivered'}"><i class="fa-solid ${readCount > 0 ? 'fa-check-double' : 'fa-check'} text-[10px]"></i></span>`
         : '';
 
+      const isStickerMsg = msg.type === 'sticker';
+      const bubbleSurfaceClass = isStickerMsg
+        ? 'bg-transparent shadow-none px-1 py-0.5'
+        : `px-3.5 py-2.5 rounded-2xl shadow-sm ${isMine ? 'bubble-mine rounded-br-sm text-[#1F1F1F] dark:text-white' : 'bg-[#F3F3F3] dark:bg-[#2B2B2B] rounded-bl-sm text-[#242424] dark:text-[#F3F3F3]'}`;
+
       return `
         <div class="chat-message-row group flex items-end gap-2 ${isMine ? 'flex-row-reverse' : 'flex-row'}">
           <div class="w-8 h-8 rounded-full overflow-hidden shrink-0 mb-1">${renderAvatarHTML(sender, 'text-[11px]')}</div>
@@ -4158,7 +4293,7 @@
               ${readReceiptHtml}
             </div>
             <div class="flex items-center gap-1.5 max-w-full min-w-0 ${isMine ? 'flex-row-reverse' : 'flex-row'}">
-              <div class="chat-bubble-box px-3.5 py-2.5 rounded-2xl shadow-sm ${isMine ? 'bubble-mine rounded-br-sm text-[#1F1F1F] dark:text-white' : 'bg-[#F3F3F3] dark:bg-[#2B2B2B] rounded-bl-sm text-[#242424] dark:text-[#F3F3F3]'}">
+              <div class="chat-bubble-box ${bubbleSurfaceClass}">
                 ${replyQuoteHtml}
                 ${bodyHtml}
               </div>
@@ -4389,6 +4524,7 @@
     window.toggleEmojiPicker = function(e) {
       if (e) e.stopPropagation();
       closeGifPicker();
+      closeStickerPicker();
       closeProfileQuickMenu();
       emojiReactTargetMsgId = null;
       const pop = document.getElementById('emojiPopover');
@@ -4409,6 +4545,7 @@
     window.openReactionPickerForMessage = function(msgId, e) {
       if (e) e.stopPropagation();
       closeGifPicker();
+      closeStickerPicker();
       closeProfileQuickMenu();
       emojiReactTargetMsgId = msgId;
       const pop = document.getElementById('emojiPopover');
@@ -4451,6 +4588,7 @@
     window.toggleGifPicker = function(e) {
       if (e) e.stopPropagation();
       closeEmojiPicker();
+      closeStickerPicker();
       closeProfileQuickMenu();
       const pop = document.getElementById('gifPopover');
       if (pop.classList.contains('hidden')) {
@@ -4491,6 +4629,239 @@
     window.sendGifMessage = function(gifUrl, title) {
       closeGifPicker();
       appendMessage({ type: 'gif', gifUrl, title });
+    };
+
+    // =========================================================================
+    // CUSTOM STICKER STUDIO & STICKER PACK TRAY
+    // =========================================================================
+    const STICKER_PRESET_EMOJIS = ['🚀', '🔥', '🎉', '😂', '❤️', '👍', '😎', '🥳', '🤯', '🙌', '💯', '✨', '🐱', '🐶', '🍕', '☕'];
+
+    function buildBuiltinDefaultStickers() {
+      const defaults = [
+        { id: 'stk_def_1', emoji: '🚀', caption: 'LET\'S GO!', shape: 'circle', bg: '#5B5FC7' },
+        { id: 'stk_def_2', emoji: '👍', caption: 'SOUNDS GOOD', shape: 'rounded', bg: '#0F7B6C' },
+        { id: 'stk_def_3', emoji: '😂', caption: 'HAHA!', shape: 'starburst', bg: '#D97706' }
+      ];
+      return defaults.map(d => ({
+        id: d.id,
+        caption: d.caption,
+        builtin: true,
+        dataUrl: renderStickerToDataUrl({ emoji: d.emoji, imageObj: null, shape: d.shape, bgColor: d.bg, caption: d.caption })
+      }));
+    }
+
+    function renderStickerToDataUrl({ emoji, imageObj, shape, bgColor, caption }) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 220;
+      canvas.height = 220;
+      drawStickerOnCanvas(canvas, { emoji, imageObj, shape, bgColor, caption });
+      return canvas.toDataURL('image/png');
+    }
+
+    function drawStickerOnCanvas(canvas, { emoji, imageObj, shape, bgColor, caption }) {
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.save();
+      // Define die-cut path
+      ctx.beginPath();
+      if (shape === 'rounded') {
+        const pad = 16;
+        const r = 36;
+        ctx.roundRect(pad, pad, w - pad * 2, h - pad * 2, r);
+      } else if (shape === 'starburst') {
+        const cx = w / 2, cy = h / 2;
+        const spikes = 14;
+        const outerR = 96, innerR = 80;
+        for (let i = 0; i < spikes * 2; i++) {
+          const rad = (i * Math.PI) / spikes;
+          const r = i % 2 === 0 ? outerR : innerR;
+          const x = cx + Math.cos(rad) * r;
+          const y = cy + Math.sin(rad) * r;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+      } else {
+        ctx.arc(w / 2, h / 2, 92, 0, Math.PI * 2);
+      }
+
+      // White die-cut border
+      ctx.lineWidth = 14;
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.stroke();
+
+      // Fill background
+      ctx.fillStyle = bgColor || '#5B5FC7';
+      ctx.fill();
+      ctx.clip();
+
+      // Draw uploaded image or large centered emoji
+      if (imageObj) {
+        const scale = Math.max(w / imageObj.width, h / imageObj.height);
+        const dw = imageObj.width * scale;
+        const dh = imageObj.height * scale;
+        ctx.drawImage(imageObj, (w - dw) / 2, (h - dh) / 2, dw, dh);
+      } else {
+        ctx.font = caption ? '92px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif' : '112px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(emoji || '🚀', w / 2, caption ? h / 2 - 14 : h / 2 + 4);
+      }
+
+      // Draw bold sticker banner caption if present
+      if (caption && caption.trim()) {
+        const text = caption.trim().toUpperCase();
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
+        ctx.fillRect(0, h - 54, w, 54);
+        ctx.font = '800 18px Inter, sans-serif';
+        ctx.fillStyle = '#FFFFFF';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, w / 2, h - 32);
+      }
+      ctx.restore();
+    }
+
+    window.toggleStickerPicker = function(e) {
+      if (e) e.stopPropagation();
+      closeEmojiPicker();
+      closeGifPicker();
+      closeProfileQuickMenu();
+      const pop = document.getElementById('stickerPopover');
+      if (pop.classList.contains('hidden')) {
+        renderStickerPackGrid();
+        pop.classList.remove('hidden');
+      } else {
+        pop.classList.add('hidden');
+      }
+    };
+
+    window.closeStickerPicker = function() {
+      const pop = document.getElementById('stickerPopover');
+      if (pop) pop.classList.add('hidden');
+    };
+
+    function renderStickerPackGrid() {
+      const grid = document.getElementById('stickerPackGrid');
+      if (!grid) return;
+      const allStickers = [...(state.customStickers || []), ...buildBuiltinDefaultStickers()];
+      grid.innerHTML = allStickers.map(stk => `
+        <div class="relative group rounded-xl bg-gray-50 dark:bg-[#1E1E1E] border border-gray-200 dark:border-[#383838] hover:border-accent p-1.5 flex items-center justify-center transition">
+          <button type="button" onclick="sendStickerMessage('${stk.id}')" class="w-full h-20 flex items-center justify-center cursor-pointer">
+            <img src="${stk.dataUrl}" alt="${escapeHtml(stk.caption || 'Sticker')}" class="max-h-full max-w-full object-contain hover:scale-105 transition" />
+          </button>
+          ${!stk.builtin ? `
+            <button type="button" onclick="deleteCustomSticker('${stk.id}', event)" title="Delete Sticker" class="hidden group-hover:flex absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white items-center justify-center text-[10px]">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    window.sendStickerMessage = function(stickerId) {
+      const allStickers = [...(state.customStickers || []), ...buildBuiltinDefaultStickers()];
+      const found = allStickers.find(s => s.id === stickerId);
+      if (!found) return;
+      closeStickerPicker();
+      appendMessage({ type: 'sticker', stickerUrl: found.dataUrl, caption: found.caption || 'Sticker' });
+    };
+
+    window.deleteCustomSticker = function(stickerId, e) {
+      if (e) e.stopPropagation();
+      state.customStickers = (state.customStickers || []).filter(s => s.id !== stickerId);
+      saveState();
+      renderStickerPackGrid();
+      showToast('Sticker removed');
+    };
+
+    window.openStickerCreatorModal = function() {
+      closeStickerPicker();
+      stickerStudioState = { emoji: '🚀', imageObj: null };
+      document.getElementById('stickerCaptionInput').value = '';
+      document.getElementById('stickerShapeSelect').value = 'circle';
+      document.getElementById('stickerBgColorInput').value = '#5B5FC7';
+
+      const row = document.getElementById('stickerEmojiBaseRow');
+      if (row) {
+        row.innerHTML = STICKER_PRESET_EMOJIS.map(em => `
+          <button type="button" onclick="selectStickerBaseEmoji('${em}')" class="w-8 h-8 rounded-lg bg-gray-100 dark:bg-[#1E1E1E] hover:bg-accent-soft text-lg flex items-center justify-center shrink-0 transition">${em}</button>
+        `).join('');
+      }
+
+      renderStickerCanvasPreview();
+      document.getElementById('stickerCreatorModal').classList.remove('hidden');
+    };
+
+    window.selectStickerBaseEmoji = function(em) {
+      stickerStudioState.emoji = em;
+      stickerStudioState.imageObj = null;
+      renderStickerCanvasPreview();
+    };
+
+    window.clearStickerSourceImage = function() {
+      stickerStudioState.imageObj = null;
+      renderStickerCanvasPreview();
+    };
+
+    window.handleStickerSourceImageUpload = function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          stickerStudioState.imageObj = img;
+          renderStickerCanvasPreview();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    };
+
+    window.renderStickerCanvasPreview = function() {
+      const canvas = document.getElementById('stickerPreviewCanvas');
+      if (!canvas) return;
+      drawStickerOnCanvas(canvas, {
+        emoji: stickerStudioState.emoji,
+        imageObj: stickerStudioState.imageObj,
+        shape: document.getElementById('stickerShapeSelect').value,
+        bgColor: document.getElementById('stickerBgColorInput').value,
+        caption: document.getElementById('stickerCaptionInput').value
+      });
+    };
+
+    window.saveCreatedSticker = function(sendImmediately = false) {
+      const caption = document.getElementById('stickerCaptionInput').value.trim();
+      const dataUrl = renderStickerToDataUrl({
+        emoji: stickerStudioState.emoji,
+        imageObj: stickerStudioState.imageObj,
+        shape: document.getElementById('stickerShapeSelect').value,
+        bgColor: document.getElementById('stickerBgColorInput').value,
+        caption
+      });
+
+      const newSticker = {
+        id: 'stk_' + Date.now(),
+        caption: caption || 'Custom Sticker',
+        dataUrl
+      };
+
+      if (!Array.isArray(state.customStickers)) state.customStickers = [];
+      state.customStickers.unshift(newSticker);
+      saveState();
+      closeModal('stickerCreatorModal');
+
+      if (sendImmediately) {
+        appendMessage({ type: 'sticker', stickerUrl: newSticker.dataUrl, caption: newSticker.caption });
+        showToast('Sticker created & sent!');
+      } else {
+        showToast('Sticker saved to your pack!');
+      }
     };
 
     // Picture, View-Once Picture & Generic File Sharing
@@ -5368,6 +5739,12 @@
         closeGifPicker();
       }
 
+      const stickerPop = document.getElementById('stickerPopover');
+      const stickerBtn = document.getElementById('stickerTriggerBtn');
+      if (stickerPop && !stickerPop.classList.contains('hidden') && !stickerPop.contains(e.target) && (!stickerBtn || !stickerBtn.contains(e.target))) {
+        closeStickerPicker();
+      }
+
       const quickMenu = document.getElementById('profileQuickMenu');
       const userBtn = document.getElementById('currentUserBtn');
       if (quickMenu && !quickMenu.classList.contains('hidden') && !quickMenu.contains(e.target) && (!userBtn || !userBtn.contains(e.target))) {
@@ -5390,11 +5767,6 @@
     initActivityStatusTracker();
     switchNav('chat');
     initCloudSync();
-
-    // Register real external Service Worker for PWABuilder & offline readiness
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
-    }
   </script>
 </body>
 </html>
