@@ -1,4 +1,5 @@
 {
+  "id": "com.andrewrodriguez.teamschat",
   "name": "Microsoft Teams — Collaborative Chat",
   "short_name": "Teams Chat",
   "description": "Real-time collaborative messaging, voice notes, view-once media, and 6-user Listen Party.",
@@ -11,16 +12,32 @@
   "categories": ["social", "communication", "productivity"],
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%235B5FC7'/%3E%3Ctext x='96' y='132' font-family='Arial,sans-serif' font-size='112' font-weight='bold' fill='white' text-anchor='middle'%3ET%3C/text%3E%3C/svg%3E",
+      "src": "./icon-192.png",
       "sizes": "192x192",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%235B5FC7'/%3E%3Ctext x='256' y='352' font-family='Arial,sans-serif' font-size='300' font-weight='bold' fill='white' text-anchor='middle'%3ET%3C/text%3E%3C/svg%3E",
+      "src": "./icon-512.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Microsoft Teams Mobile Collaborative Chat"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Microsoft Teams Desktop Collaborative Workspace"
     }
   ]
 }

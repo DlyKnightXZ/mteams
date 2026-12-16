@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#5B5FC7" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
   <title>Microsoft Teams — Collaborative Chat</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -5386,6 +5390,11 @@
     initActivityStatusTracker();
     switchNav('chat');
     initCloudSync();
+
+    // Register real external Service Worker for PWABuilder & offline readiness
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+    }
   </script>
 </body>
 </html>
